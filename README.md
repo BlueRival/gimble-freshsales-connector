@@ -79,7 +79,7 @@ To receive changes, an administrator makes workflows by hand: see [Changes](#cha
 
 ## Live test
 
-`npm run test:live -w @gimble/freshsales` runs the connector checks against a real Freshsales account. It is never part of
+`npm run test:live` runs the connector checks against a real Freshsales account. It is never part of
 `npm test` or CI. It reads these environment variables, and stops before any request when a required one is missing:
 
 | Variable                         | What it holds                                                                                                                                                                                                       |
