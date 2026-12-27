@@ -6,7 +6,7 @@
 import type { Meeting, MeetingCreate, MeetingUpdate } from '@gimble/server';
 import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
 import { common, createOnly, kept, maxLinks, readOnly, readWrite, required, unreadable } from './features.js';
-import { changesTimes, meetingJoined, meetingOf, meetingSent } from './map/meeting.js';
+import { changesTimes, makerSent, meetingJoined, meetingOf, meetingSent } from './map/meeting.js';
 import { byFilter } from './pages.js';
 import { recordHandlers } from './records.js';
 
@@ -23,6 +23,7 @@ const { found: _, ...handlers } = recordHandlers<Meeting, MeetingUpdate>({
   joinsLists: true,
   read: meetingOf,
   sent: meetingSent,
+  sentAfterCreate: makerSent,
   needsCurrent: changesTimes,
   fields: false,
 });

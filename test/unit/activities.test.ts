@@ -1,4 +1,5 @@
 import { type JsonObject, MeetingCreate, MeetingUpdate, NoteCreate, TaskCreate } from '@gimble/server';
+import { fail } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { meetings } from '../../src/meeting.js';
 import { notes } from '../../src/note.js';
@@ -139,6 +140,39 @@ describe('meetings', () => {
     const times = { startAt: '2026-02-03T00:00:00Z', endAt: '2026-02-05T00:00:00Z', allDay: true };
     await meetings.create(ctx, MeetingCreate.parse({ subject: 'Fair', ...times, attendees: [], links }));
     expect(bodyOf(sent[0])).toMatchObject({ appointment: allDay });
+  });
+
+  const plain = { subject: 'Demo', startAt: at(3), endAt: at(4), allDay: false, attendees: [], links };
+  // The CRM lists a meeting only for its attendees.
+  const maker = { appointment_attendees_attributes: [{ attendee_type: 'FdMultitenant::User', attendee_id: 7 }] };
+
+  it('without attendees get their maker as one, so that they are listed', async () => {
+    const made = { appointment: { id: 5, creater_id: 7, appointment_attendee_ids: [] } };
+    const { ctx, sent } = run([made, {}, { appointment: appointment() }]);
+    expect(codeOf(await meetings.create(ctx, MeetingCreate.parse(plain)))).toBe('ok');
+    expect(sent.map(({ method }) => method)).toEqual(['POST', 'PUT', 'GET']);
+    expect(bodyOf(sent[1])).toEqual({ appointment: maker });
+  });
+
+  it.each([
+    ['with attendees', { creater_id: 7, appointment_attendee_ids: [71] }],
+    ['whose maker is not in the answer', { appointment_attendee_ids: [] }],
+  ])('%s are not changed after they are made', async (_name, made) => {
+    const { ctx, sent } = run([{ appointment: { id: 5, ...made } }, { appointment: appointment() }]);
+    await meetings.create(ctx, MeetingCreate.parse(plain));
+    expect(sent.map(({ method }) => method)).toEqual(['POST', 'GET']);
+  });
+
+  it('name the meeting that was made when its maker cannot be added', async () => {
+    const { ctx } = run([{ appointment: { id: 5, creater_id: 7, appointment_attendee_ids: [] } }]);
+    const { text } = ctx.http;
+    const http: typeof ctx.http = {
+      ...ctx.http,
+      text: async (request, ...rest) =>
+        request.method === 'PUT' ? fail('unavailable', 'No.') : text(request, ...rest),
+    };
+    const got = await meetings.create({ ...ctx, http }, MeetingCreate.parse(plain));
+    expect(got).toMatchObject({ ok: false, error: { partial: [{ objectType: 'meeting', id: '5' }] } });
   });
 
   it('take the time a change leaves out from the meeting as it is', async () => {

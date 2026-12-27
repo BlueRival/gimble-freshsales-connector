@@ -116,7 +116,10 @@ account. The Pro plan allows 2,000 in an hour and the Enterprise plan 5,000; pas
 - Pipelines: list and get, read only.
 - Tasks: list, get, create, update and delete. A subject, a due time, an owner and one link are required.
 - Meetings (appointments): the same operations. The owner is the user who made the meeting and cannot be set. Attendees
-  are contacts or users, and are set when the meeting is created. Freshsales adds the user who makes it to them.
+  are contacts or users, and are set when the meeting is created. Freshsales adds the user who makes it to them,
+  and the connector does so for a meeting without attendees.
+- Freshsales lists tasks and meetings for the user of the API key only: the tasks this user owns and the meetings this
+  user attends. The others are read by their id. Use the API key of a user who is part of the work you sync.
 - Notes: create, update and delete. The API cannot read a note, so its link is not returned.
 - Tasks, meetings and notes link to one contact, company or deal.
 - Freshsales keeps a website without `https://`, and a phone number without the characters between its digits. It keeps one
@@ -152,8 +155,7 @@ returns `unavailable` for it.
 
 These are inferred from the documentation, or are not stated in it, and wait for the live tests:
 
-- That the end date of an all-day appointment is its last day.
-- That the filters for open and completed tasks and appointments together give all of them.
+- That the lists leave out the tasks and meetings of other users. The test account has one user.
 - Whether the limits count for an account or for a user.
 - That a workflow calls the address with its query, and fills in an id as digits.
 - Accounts on the older `freshsales.io` addresses. Setup refuses those now.
