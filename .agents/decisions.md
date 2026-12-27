@@ -91,6 +91,10 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     an appointment twice.
   - An all-day appointment is kept from 09:00Z on its first day to 18:00Z on its last, whatever its time zone.
   - A duplicate is a 400 whose message holds `is not unique`: a name of an account, an address of a contact.
+  - A contact needs an email address: one without, and a write that removes the last one, are refused with `Need to fill
+this Email to submit the form.`, also when the contact has a phone number and although the settings and the forms say
+    `required: false`. The label of an address is taken in any case and answered as `Work`, `Personal` or `Other`; `null`
+    stays empty. Several addresses can be added, changed and removed in one write.
   - A new address sent without an id takes the place of the one address a contact has. An empty list of accounts
     unlinks all of them.
   - Notes cannot be read by id (404). `contacts/<id>/notes` lists those of one contact.

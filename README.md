@@ -89,7 +89,8 @@ account. The Pro plan allows 2,000 in an hour and the Enterprise plan 5,000; pas
 - Companies (accounts): list, get, create, update, delete, and search by exact name.
   - The industry is the id of a choice, whose name is in the field definitions.
   - The number of employees is a range in Freshsales, so it is in `customFields` and not in `employeeCount`.
-- Contacts: the same operations, with search by exact email or name. A last name is required. A contact has one work and
+- Contacts: the same operations, with search by exact email or name. An email address is required, and the last one
+  cannot be removed. A contact has one work and
   one mobile number, and one address. Its company is its primary account; its other accounts are kept and not read.
 - Leads: none. In Freshsales, a lead is a contact in an early lifecycle stage.
 - Deals: list, get, create, update, delete, and search by exact name. An amount and a company are required. A close date

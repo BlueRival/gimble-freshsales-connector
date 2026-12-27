@@ -3,7 +3,7 @@
 // #forget_a_contact (a hard delete is a call of its own, so a delete can be undone)
 import type { Contact, ContactCreate, ContactUpdate } from '@gimble/server';
 import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
-import { common, kept, readOnly, readWrite, unreadable } from './features.js';
+import { common, kept, readOnly, readWrite, required, unreadable } from './features.js';
 import { contactOf, contactSent } from './map/contact.js';
 import { byView } from './pages.js';
 import { recordHandlers } from './records.js';
@@ -36,7 +36,8 @@ export const contactFeatures: FeatureOf<'contact'> = {
     firstName: readWrite,
     lastName: kept,
     title: readWrite,
-    emails: readWrite,
+    // The settings call the field optional, but a contact without an address is refused, also with a phone number.
+    emails: required,
     phones: readWrite,
     addresses: readWrite,
     // A contact with companies must have a primary one, so it can be changed and not emptied.
