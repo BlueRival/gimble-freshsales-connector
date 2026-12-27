@@ -63,8 +63,8 @@ describe('whatever the CRM sends in its fields', () => {
   it('a closed stage is never open, and is won or lost only by its name', async () => {
     await fc.assert(
       fc.property(fc.string(), (name) => {
-        expect(outcomeOf(name, true)).not.toBe('open');
-        expect(outcomeOf(name, false)).toBe('open');
+        expect(outcomeOf({ name }, true)).not.toBe('open');
+        expect(outcomeOf({ name }, false)).toBe('open');
       }),
       runs,
     );

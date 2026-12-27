@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { companies } from '../../src/company.js';
 import { fields } from '../../src/fields.js';
 import { account, bodyOf, cacheOf, choices, definition, id, run } from './helpers.js';
+import { VendorFields } from '../../src/vendor/config.js';
 
 describe('custom fields', () => {
   const custom = cacheOf(
@@ -133,5 +134,10 @@ describe('field definitions', () => {
       deal_pipeline_id: ['1', '2'],
       deal_stage_id: ['11', '21'],
     });
+  });
+
+  it('takes a choice whose id is a word, such as a time zone', () => {
+    const answer = { fields: [{ name: 'time_zone', choices: [{ id: 'American Samoa', value: '(GMT-11:00)' }] }] };
+    expect(VendorFields.parse(answer).fields[0]?.choices?.[0]?.id).toBe('American Samoa');
   });
 });

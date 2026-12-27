@@ -8,7 +8,7 @@ import {
   type JsonObject,
   RemoteId,
 } from '@gimble/server';
-import { UsageError } from '@gimble/server/connector';
+import { fail, UsageError } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { companies } from '../../src/company.js';
 import { contacts } from '../../src/contact.js';
@@ -259,5 +259,37 @@ describe('a deal', () => {
     expect(bodyOf(sent[0])).toEqual({ deal: { name: 'First order', amount: 5, currency_id: 5, sales_account_id: 10 } });
     const other = DealCreate.parse({ ...given, amount: { amount: '5', currency: 'JPY' } });
     expect(pathOf(await deals.create(ctx, other))).toBe('amount.currency');
+  });
+
+  it('is won or lost as the CRM says of its stage, whatever the name of the stage', async () => {
+    const beside = (forecast_type: string) => ({ deal_stages: [{ id: 4, name: 'Finished', forecast_type }] });
+    const more = { deal_stage_id: 4, closed_date: '2026-02-01' };
+    expect(await read(more, beside('Closed Won'))).toMatchObject({ ok: true, value: { outcome: 'won' } });
+    expect(await read(more, beside('Closed Lost'))).toMatchObject({ ok: true, value: { outcome: 'lost' } });
+  });
+
+  it('gets its probability after its new stage, which would set another one', async () => {
+    const { ctx, sent } = run([{}, {}, { deal: deal() }], dealFields);
+    const changes = DealUpdate.parse({ pipelineId: '7', stageId: '2', probability: '21' });
+    await deals.update(ctx, id(9), { changes, options: {} });
+    expect(bodyOf(sent[0])).toMatchObject({ deal: { deal_pipeline_id: 7, deal_stage_id: 2 } });
+    expect(bodyOf(sent[1])).toEqual({ deal: { probability: 21 } });
+  });
+
+  it('fails when the second of its two writes fails, and reads nothing', async () => {
+    const { ctx, sent } = run([{}], dealFields);
+    const text: typeof ctx.http.text = async (request, classify) =>
+      sent.length === 0 ? ctx.http.text(request, classify) : fail('unavailable', 'down');
+    const changes = DealUpdate.parse({ stageId: '2', probability: '21' });
+    const got = await deals.update({ ...ctx, http: { ...ctx.http, text } }, id(9), { changes, options: {} });
+    expect(codeOf(got)).toBe('unavailable');
+    expect(sent.map(({ method }) => method)).toEqual(['PUT']);
+  });
+
+  it('refuses a probability with decimals, which the CRM would refuse or cut off', async () => {
+    const { ctx, sent } = run([], dealFields);
+    const changes = DealUpdate.parse({ probability: '21.5' });
+    expect(pathOf(await deals.update(ctx, id(9), { changes, options: {} }))).toBe('probability');
+    expect(sent).toEqual([]);
   });
 });

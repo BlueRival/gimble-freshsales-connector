@@ -374,7 +374,8 @@
       "custom": false,
       "required": false,
       "readOnly": false,
-      "unifiedField": "annualRevenue"
+      "unifiedField": "annualRevenue",
+      "decimals": 0
     },
     {
       "objectType": "company",

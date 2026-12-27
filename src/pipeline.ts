@@ -23,8 +23,8 @@ function closesOf(fields: readonly VendorField[]): ReadonlyMap<string, boolean> 
 
 /** The unified pipeline, or undefined when a stage closes a deal and is named neither won nor lost. */
 function pipelineOf({ pipeline, stages, isDefault }: Staged, closes: ReadonlyMap<string, boolean>) {
-  const read = stages.map(({ id, name }, order) => {
-    const outcome = outcomeOf(name ?? '', closes.get(id));
+  const read = stages.map(({ id, name, forecast_type: forecast }, order) => {
+    const outcome = outcomeOf({ name: name ?? '', forecast }, closes.get(id));
     return { id, name: labelOf(name, id), order, outcome, status: 'active' };
   });
   if (read.some(({ outcome }) => outcome === undefined)) return undefined;

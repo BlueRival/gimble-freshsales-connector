@@ -20,6 +20,7 @@ import {
   type Part,
   text,
   type View,
+  wholePart,
 } from './record.js';
 
 const phones = { work: 'phone' } as const;
@@ -65,7 +66,7 @@ function revenueSent(revenue: CompanyUpdate['annualRevenue'], { settings }: View
   if (revenue.currency !== undefined && revenue.currency !== settings.defaultCurrency) {
     return invalid('annualRevenue', 'This CRM keeps a revenue without its currency. Give it without one.');
   }
-  return { ok: true, value: { annual_revenue: Number(revenue.amount) } };
+  return wholePart('annualRevenue', 'annual_revenue', revenue.amount);
 }
 
 export function companySent(changes: CompanyUpdate, view: View, { clear }: Edit): Outcome<JsonObject> {
@@ -77,7 +78,7 @@ export function companySent(changes: CompanyUpdate, view: View, { clear }: Edit)
     idPart('parentCompanyId', 'parent_sales_account_id', changes.parentCompanyId),
     idPart('ownerId', 'owner_id', changes.ownerId),
     phonesSent(changes.phones, phones),
-    addressesSent(changes.addresses, 'other'),
+    addressesSent(changes.addresses),
     customSent(changes.customFields),
   ]);
 }

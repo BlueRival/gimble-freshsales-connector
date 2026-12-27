@@ -4,7 +4,7 @@
 import type { Deal, DealCreate, DealUpdate } from '@gimble/server';
 import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
 import { common, kept, readOnly, readWrite, required, unreadable } from './features.js';
-import { dealJoined, dealOf, dealSent } from './map/deal.js';
+import { dealJoined, dealOf, dealSent, dealSentAfter, withForecast } from './map/deal.js';
 import { byView } from './pages.js';
 import { recordHandlers } from './records.js';
 import { searchOf } from './search.js';
@@ -19,8 +19,10 @@ const { found, ...handlers } = recordHandlers<Deal, DealUpdate>({
     const { contact_ids: contacts, ...rest } = dealJoined(row, body);
     return contacts === null || contacts === undefined ? rest : { ...rest, contact_ids: contacts };
   },
+  named: withForecast,
   read: dealOf,
   sent: dealSent,
+  sentAfter: dealSentAfter,
   needsCurrent: ({ contactIds }) => contactIds !== undefined,
 });
 
@@ -41,8 +43,9 @@ export const dealFeatures: FeatureOf<'deal'> = {
     pipelineId: kept,
     stageId: kept,
     outcome: readOnly,
-    probability: readWrite,
-    closeDate: readWrite,
+    // An emptied probability becomes that of the stage.
+    probability: kept,
+    closeDate: kept,
     closedAt: unreadable,
     lostReason: readWrite,
     companyId: required,

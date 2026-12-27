@@ -61,10 +61,20 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   `permission_denied`, `404` is `not_found`, `429` is `rate_limited` (no `Retry-After` is documented, so core's
   backoff applies), `500` is `unavailable`. Accounts created before 2018-08-17 return `500` for validation errors; the
   connector cannot tell those apart, which a README note says.
-- Unsettled: the default all-records view and page size; reading a deal's contacts; won versus lost stages; reading
-  notes; how `null` clears a field; choice keys; whether limits count per account or per user; rate limit headers; how
-  duplicates are reported; the older `freshsales.io` hosts; whether a free test account exists beyond the trial (14
+- Unsettled: reading
+  notes; how `null` clears a field; choice keys; whether limits count per account or per user; rate limit headers; the older `freshsales.io` hosts; whether a free test account exists beyond the trial (14
   days; no free plan was listed in December 2026).
+
+- Seen in an account on 2026-12-27:
+  - The id of a choice is a number, or a word for a list the account cannot edit (`Task`, a time zone).
+  - A stage has `forecast_type` (`Open`, `Closed Won`, `Closed Lost`), in the selectors and beside a deal or a list of
+    deals. The outcome comes from it; the name of the stage is used only when it is missing.
+  - A stage sent with a probability gets its own probability, so the connector writes the probability in a second update.
+    `null` gives the probability of the stage again. `null` as the close date is refused.
+  - `annual_revenue` loses its decimals without an error, and a `probability` with decimals is refused. Both are whole.
+  - The view All Deals exists beside Recent Deals. A page holds 25 records.
+  - A duplicate is a `400` with "is not unique" in the message. The other sentences come in any language.
+  - The accounts sent for a contact replace the ones it has. The user who makes a meeting becomes an attendee.
 
 - Changes: proof `watch`, with `steps`: no API makes a workflow, so an administrator makes two for each object, one for new
   records and one for new or updated ones. The secret of the watch is in the header `X-Gimble-Secret`, and the content is

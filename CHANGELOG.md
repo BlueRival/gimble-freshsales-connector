@@ -1,5 +1,11 @@
 # Change log
 
+## 0.0.4 - 2026-12-27
+
+- Fixed: the connector works with a real account, where the id of a choice can be a word.
+- Fixed: stages with any name are read as won or lost, and a probability is kept when the stage changes.
+- Fixed: a duplicate is reported as `duplicate`, and addresses of every kind are taken.
+
 ## 0.0.3 - 2026-12-26
 
 - Internal: the install test installs exactly what the lock file names.

@@ -24,6 +24,10 @@ export interface RecordKind<Unified, Changes> {
   readonly needs: readonly string[];
   /** Puts what comes beside a record into it. A list gives no `body` when it cannot say whose the records are. */
   readonly join?: (row: Row, body: Body | undefined) => Row;
+  /** Puts what a record names by id into it, from the answer to a get or a list. */
+  readonly named?: (row: Row, body: Body) => Row;
+  /** What an update sends in a second request, for a value the CRM ignores in the first. */
+  readonly sentAfter?: (body: JsonObject) => JsonObject | undefined;
   readonly joinsLists?: true;
   /** The unified record, or undefined when the record does not say enough for one. */
   readonly read: (row: Row, view: View) => Unified | undefined;
@@ -71,6 +75,12 @@ function converted<Unified>(
 /** Whether a record was deleted: it can still be read for as long as it can be restored. */
 const isGone = (row: Row) => row['is_deleted'] === true;
 
+/** A record with what comes with it: `body` is the whole answer, and `beside` the same when it says whose what is. */
+function joinedTo(kind: AnyKind, row: Row, from: { readonly beside: Body | undefined; readonly body: Body }): Row {
+  const joined = kind.join === undefined ? row : kind.join(row, from.beside);
+  return kind.named === undefined ? joined : kind.named(joined, from.body);
+}
+
 /** Reads one record with its related records. */
 async function rowOf(
   ctx: CallContext,
@@ -83,7 +93,7 @@ async function rowOf(
   if (!got.ok) return got;
   const { row, body } = got.value;
   if (isGone(row)) return notFound();
-  return { ok: true, value: kind.join === undefined ? row : kind.join(row, body) };
+  return { ok: true, value: joinedTo(kind, row, { beside: body, body }) };
 }
 
 const isWhole = ({ needs }: AnyKind, row: Row) =>
@@ -96,7 +106,7 @@ async function completed(
   { rows, body, operation }: { rows: readonly Row[]; body: Body; operation: string },
 ): Promise<Outcome<readonly Row[]>> {
   const beside = kind.joinsLists === true ? body : undefined;
-  const joined = rows.map((row) => (kind.join === undefined ? row : kind.join(row, beside)));
+  const joined = rows.map((row) => joinedTo(kind, row, { beside, body }));
   const read = await Promise.all(
     joined.map(async (row): Promise<Outcome<Row>> => {
       if (isGone(row)) return notFound();
@@ -194,6 +204,21 @@ async function editOf<Unified, Changes>(
   return current.ok ? { ok: true, value: { clear, current: current.value } } : current;
 }
 
+/** Sends an update, and after it what the CRM would ignore in it. */
+async function writeEdit(
+  { objectType, path, name, sentAfter }: Pick<AnyKind, 'objectType' | 'path' | 'name' | 'sentAfter'>,
+  ctx: CallContext,
+  { id, body }: { readonly id: RemoteId; readonly body: JsonObject },
+): Promise<Outcome<void>> {
+  const target = request(ctx, `${objectType}.update`, `${path}/${id}`);
+  for (const part of [body, sentAfter?.(body) ?? {}]) {
+    if (Object.keys(part).length === 0) continue;
+    const done = await ctx.http.text(sending(target, 'PUT', { [name]: part }), classify);
+    if (!done.ok) return done;
+  }
+  return { ok: true, value: undefined };
+}
+
 async function update<Unified, Changes>(
   kind: RecordKind<Unified, Changes>,
   ctx: CallContext,
@@ -207,11 +232,8 @@ async function update<Unified, Changes>(
   if (!edit.ok) return edit;
   const body = kind.sent(changes, view.value, edit.value);
   if (!body.ok) return body;
-  const target = request(ctx, `${kind.objectType}.update`, `${kind.path}/${id}`);
-  if (Object.keys(body.value).length > 0) {
-    const done = await ctx.http.text(sending(target, 'PUT', { [kind.name]: body.value }), classify);
-    if (!done.ok) return done;
-  }
+  const done = await writeEdit(kind, ctx, { id, body: body.value });
+  if (!done.ok) return done;
   return get(kind, ctx, { id, operation: 'update' });
 }
 

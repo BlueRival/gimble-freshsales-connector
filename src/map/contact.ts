@@ -138,7 +138,7 @@ export function contactSent(changes: ContactUpdate, _view: View, { clear, curren
     companySent(changes.companyId, current),
     emailsSent(changes.emails, current),
     phonesSent(changes.phones, phones),
-    addressesSent(changes.addresses, 'mailing'),
+    addressesSent(changes.addresses),
     customSent(changes.customFields),
   ]);
 }
