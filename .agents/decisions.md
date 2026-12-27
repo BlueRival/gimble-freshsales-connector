@@ -44,14 +44,14 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
 - Search: the lookup endpoint, exact match on one field: contacts by email and name, companies and deals by name.
   Phone and website search are not declared (the lookup does not take them). `searchConsistency: eventual` (a guess:
   the docs do not say).
-- Concurrency: `optimisticConcurrency: false`. Clearing a field sends `null` (unsettled: the docs state it for reads).
-- Custom fields: `settings/<entity>/fields`, custom ones read from and written to the `custom_field` object with `cf_`
-  keys. The key is the field's `name`. Type mapping: `text` text; `textarea` and `paragraph` textarea; `number` and
+- Concurrency: `optimisticConcurrency: false`. Clearing a field sends `null`, and `false` for a custom checkbox.
+- Custom fields: `settings/<entity>/fields`, with the exact type and `lookup_type` from
+  `settings/<entity>/forms`; custom ones read from and written to the `custom_field` object with `cf_` keys. The key is the field's `name`. Type mapping: `text` text; `textarea` and `paragraph` textarea; `number` and
   `decimal` number; `checkbox` boolean; `date` date; `date_time` datetime; `dropdown` and `radio` enum and
   `multi_select_dropdown` multi_enum, where the option key of a custom field is the text of the choice, since the
   samples store that, and the option key of a standard field is the choice id; `auto_complete` reference by its
   `lookup_type`, and user for `user`, read only when it names neither; every other type unknown. Several choices are
-  joined with semicolons (unsettled). Standard fields that back no unified field are read only. The number of
+  joined with semicolons. Standard fields that back no unified field are read only. The number of
   employees is a range, so it stays in `customFields`.
 - Money: `amount` in the deal's currency; `base_currency_amount` goes into `customFields`.
 - Limits: `rate` 400 per 60 seconds and 1,000 per 3,600 seconds per tenant (the Free and Growth plans; hosts on Pro
@@ -62,8 +62,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   backoff applies), `500` is `unavailable`. Accounts created before 2018-08-17 return `500` for validation errors; the
   connector cannot tell those apart, which a README note says.
 - Unsettled: reading
-  notes; how `null` clears a field; choice keys; whether limits count per account or per user; rate limit headers; the older `freshsales.io` hosts; whether a free test account exists beyond the trial (14
-  days; no free plan was listed in December 2026).
+  notes; whether limits count per account or per user; rate limit headers; the older
+  `freshsales.io` hosts; whether a free test account exists beyond the trial (14 days; no free plan was listed in December 2026).
 
 - Seen in an account on 2026-12-27:
   - The id of a choice is a number, or a word for a list the account cannot edit (`Task`, a time zone).
@@ -72,6 +72,17 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   - A stage sent with a probability gets its own probability, so the connector writes the probability in a second update.
     `null` gives the probability of the stage again. `null` as the close date is refused.
   - `annual_revenue` loses its decimals without an error, and a `probability` with decimals is refused. Both are whole.
+  - `POST settings/<entity>/forms/<form id>/fields` makes custom fields on contacts, sales accounts and deals too. It takes
+    text, paragraph, decimal, dropdown, checkbox, radio, date_time, auto_complete and multi_select_dropdown, and url for
+    contacts and accounts. It refused textarea, number, date, email, phone and others.
+  - `settings/<entity>/fields` names other types than the forms: a decimal is `number`, a paragraph `textarea`, a
+    date_time `date`, a url `text`, and a lookup comes without `lookup_type`. The forms have both. Fields nest in sections
+    and in other fields, four levels deep in that account.
+  - A custom decimal is rounded to 4 digits after the point without an error, and more than 11 before it are refused.
+  - Several choices are one text with semicolons, given back in another order. A list of choices is answered with 200 and
+    changes nothing. A custom choice is kept as its text, also with a comma in it.
+  - `null` empties a custom field of every type but the checkbox, which refuses it.
+  - A url field takes only a web address, with or without `https://`.
   - The view All Deals exists beside Recent Deals. A page holds 25 records.
   - A duplicate is a `400` with "is not unique" in the message. The other sentences come in any language.
   - The accounts sent for a contact replace the ones it has. The user who makes a meeting becomes an attendee.

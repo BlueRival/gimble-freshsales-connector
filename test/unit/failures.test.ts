@@ -40,8 +40,9 @@ const calls: readonly (readonly [string, readonly object[], Call])[] = [
   ['the stages of the default pipeline', [listed], (ctx) => pipelines.list(ctx)],
   ['the stages of a pipeline', [listed, stages], (ctx) => pipelines.get(ctx, id(1))],
   ['the fields', [], (ctx) => fields.list(ctx, 'contact')],
-  ['the currencies of a deal', [{ fields: [] }], (ctx) => fields.list(ctx, 'deal')],
-  ['the pipelines of a deal', [{ fields: [] }, { currencies: [] }], (ctx) => fields.list(ctx, 'deal')],
+  ['the forms', [{ fields: [] }], (ctx) => fields.list(ctx, 'contact')],
+  ['the currencies of a deal', [{ fields: [] }, { forms: [] }], (ctx) => fields.list(ctx, 'deal')],
+  ['the pipelines of a deal', [{ fields: [] }, { forms: [] }, { currencies: [] }], (ctx) => fields.list(ctx, 'deal')],
   ['the currencies', [], (ctx) => fields.settings(ctx)],
 ];
 

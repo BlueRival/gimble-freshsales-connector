@@ -1,6 +1,7 @@
 // Field definitions and the settings of the account, written from these sections of
 // https://developers.freshworks.com/crm/api/:
 // #list_all_contact_fields, #list_all_account_fields and #list_all_deal_fields
+// #list_all_fields_in_custom_modules (settings/:entity_type/forms, for the exact type and the target of a lookup)
 // #admin_configuration (selector/currencies: an id and the currency code)
 // No address names the main currency of an account, so it is known only when the account has one currency.
 import type { FieldDefinition, Page } from '@gimble/server';
@@ -8,10 +9,10 @@ import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSetti
 import { companyUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';
 import { dealUnified } from './map/deal.js';
-import { definitionOf } from './map/fields.js';
+import { definitionOf, withExactTypes } from './map/fields.js';
 import { answerOf, request } from './request.js';
 import { readStages } from './stages.js';
-import { Currencies, type Currency, type VendorField, VendorFields } from './vendor/config.js';
+import { Currencies, type Currency, Forms, type VendorField, VendorFields } from './vendor/config.js';
 
 const sources = {
   company: { path: 'sales_accounts', unified: companyUnified },
@@ -59,12 +60,26 @@ async function withChoices(
   return { ok: true, value: [...fields.filter(({ name }) => !Object.hasOwn(choices.value, name)), ...own] };
 }
 
+/** The fields with their exact types. An API key that may not see the forms gets the types of the list. */
+async function exactFields(
+  ctx: FieldsContext,
+  objectType: keyof typeof sources,
+  fields: readonly VendorField[],
+): Promise<Outcome<readonly VendorField[]>> {
+  const sent = request(ctx, `fields.${objectType}`, `settings/${sources[objectType].path}/forms`);
+  const got = await answerOf(ctx, sent, Forms);
+  if (got.ok) return { ok: true, value: withExactTypes(fields, got.value) };
+  return got.error.code === 'permission_denied' ? { ok: true, value: fields } : got;
+}
+
 async function fieldsOf(ctx: FieldsContext, objectType: keyof typeof sources): Promise<Outcome<Page<FieldDefinition>>> {
   const { path, unified } = sources[objectType];
   const sent = request(ctx, `fields.${objectType}`, `settings/${path}/fields`);
   const got = await answerOf(ctx, sent, VendorFields);
   if (!got.ok) return got;
-  const { fields: listed } = got.value;
+  const typed = await exactFields(ctx, objectType, got.value.fields);
+  if (!typed.ok) return typed;
+  const listed = typed.value;
   const every = objectType === 'deal' ? await withChoices(ctx, listed) : { ok: true as const, value: listed };
   if (!every.ok) return every;
   return { ok: true, value: { items: every.value.map((field) => definitionOf(objectType, field, unified)) } };

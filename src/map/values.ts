@@ -3,8 +3,8 @@
 // #create_record_in_custom_module (a number, a lookup as an id, a dropdown, radio button and multiselect as the text of
 // the choice)
 // #contacts (a checkbox as true or false)
-// How several choices are kept in one field is not stated. They are read from a list or a text with semicolons between
-// them, and written as such a text, which is how subscription_types keeps several.
+// Several choices are one text with semicolons between them (seen in an account). The CRM accepts a list of them and
+// changes nothing.
 import {
   type CustomFieldChange,
   type CustomFieldValue,

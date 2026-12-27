@@ -123,6 +123,10 @@ account. The Pro plan allows 2,000 in an hour and the Enterprise plan 5,000; pas
   address, without its kind.
 - Every other field, standard or custom, is in `customFields`. The standard ones are read only. The value of a custom
   choice is its text. A lookup can be written when it points to a contact, a company, a deal or a user.
+- A custom number keeps four digits after the point; one with more is refused before it is sent, because Freshsales would
+  round it. A custom checkbox is never empty: clearing it unchecks it.
+- The exact type of a custom field comes from the forms in the account's settings. With an API key that may not see
+  them, a date with a time is given as a date, a web address as text, and a lookup cannot be written.
 - Lists come 25 records at a time. A listed record that lacks some of its fields is read again on its own, one request
   for each.
 - Companies, contacts and deals are listed through the view of all records. The API has no filter by time of change:
@@ -148,8 +152,6 @@ returns `unavailable` for it.
 
 These are inferred from the documentation, or are not stated in it, and wait for the live tests:
 
-- That an empty value clears a field.
-- That a custom choice is kept as its text, and several choices as one text with semicolons.
 - That the end date of an all-day appointment is its last day.
 - That the filters for open and completed tasks and appointments together give all of them.
 - Whether the limits count for an account or for a user.

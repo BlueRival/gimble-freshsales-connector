@@ -1,5 +1,11 @@
 # Change log
 
+## 0.0.5 - 2026-12-27
+
+- Fixed: a custom date with a time keeps its time, a web address is of the type `url`, and a custom lookup can be written.
+- Fixed: a custom number with more than four digits after the point is refused instead of rounded by Freshsales.
+- Fixed: clearing a custom checkbox unchecks it instead of failing.
+
 ## 0.0.4 - 2026-12-27
 
 - Fixed: the connector works with a real account, where the id of a choice can be a word.
