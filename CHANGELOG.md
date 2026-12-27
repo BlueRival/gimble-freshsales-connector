@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.9 - 2026-12-27
+
+- Fixed: the kind of a contact's email address was always `other`.
+- Changed: a contact needs an email address, as Freshsales demands.
+
 ## 0.0.8 - 2026-12-27
 
 - Internal: the live test is removed. Every test runs against mocked answers.
