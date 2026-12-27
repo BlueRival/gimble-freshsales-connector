@@ -90,7 +90,7 @@
             "required": false,
             "visible": true,
             "choices": [],
-            "lookup_type": "sales_account"
+            "auto_suggest_url": "/search.json?include=sales_account&q="
           },
           {
             "id": 9855,
@@ -170,6 +170,103 @@
                 "value": "Lost",
                 "position": 3,
                 "choice_type": 4
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "forms": [
+          {
+            "id": 1,
+            "name": "Default Deal Form",
+            "field_class": "Deal",
+            "fields": [
+              {
+                "name": "basic_information",
+                "label": "Basic information",
+                "type": "section",
+                "fields": [
+                  {
+                    "name": "name",
+                    "label": "Name",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "amount",
+                    "label": "Deal value",
+                    "type": "number",
+                    "fields": []
+                  },
+                  {
+                    "name": "expected_close",
+                    "label": "Expected close date",
+                    "type": "date",
+                    "fields": []
+                  },
+                  {
+                    "name": "probability",
+                    "label": "Probability (%)",
+                    "type": "number",
+                    "fields": []
+                  },
+                  {
+                    "name": "deal_reason_id",
+                    "label": "Lost reason",
+                    "type": "dropdown",
+                    "fields": []
+                  }
+                ]
+              },
+              {
+                "name": "more",
+                "label": "More",
+                "type": "section",
+                "fields": [
+                  {
+                    "name": "lead_source_id",
+                    "label": "Source",
+                    "type": "dropdown",
+                    "fields": []
+                  },
+                  {
+                    "name": "sales_account_id",
+                    "label": "Account name",
+                    "type": "auto_complete",
+                    "fields": [],
+                    "field_options": {
+                      "lookup_type": "sales_account"
+                    }
+                  },
+                  {
+                    "name": "owner_id",
+                    "label": "Sales owner",
+                    "type": "dropdown",
+                    "fields": []
+                  },
+                  {
+                    "name": "cf_segment",
+                    "label": "Segment",
+                    "type": "dropdown",
+                    "fields": []
+                  },
+                  {
+                    "name": "cf_seats",
+                    "label": "Seats",
+                    "type": "decimal",
+                    "fields": []
+                  },
+                  {
+                    "name": "deal_stage_id",
+                    "label": "Deal stage",
+                    "type": "dropdown",
+                    "fields": []
+                  }
+                ]
               }
             ]
           }
@@ -399,7 +496,8 @@
       "type": "number",
       "custom": true,
       "required": false,
-      "readOnly": false
+      "readOnly": false,
+      "decimals": 4
     },
     {
       "objectType": "deal",

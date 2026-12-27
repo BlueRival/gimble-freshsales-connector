@@ -78,7 +78,7 @@
             "required": false,
             "visible": true,
             "choices": [],
-            "lookup_type": "sales_account"
+            "auto_suggest_url": "/search.json?include=sales_account&q="
           },
           {
             "id": 9855,
@@ -181,6 +181,127 @@
             "required": false,
             "visible": true,
             "choices": []
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "forms": [
+          {
+            "id": 1,
+            "name": "Default Contact Form",
+            "field_class": "Contact",
+            "fields": [
+              {
+                "name": "basic_information",
+                "label": "Basic information",
+                "type": "section",
+                "fields": [
+                  {
+                    "name": "first_name",
+                    "label": "First name",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "last_name",
+                    "label": "Last name",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "job_title",
+                    "label": "Job title",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "emails",
+                    "label": "Emails",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "work_number",
+                    "label": "Work",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "mobile_number",
+                    "label": "Mobile",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "sales_accounts",
+                    "label": "Accounts",
+                    "type": "auto_complete",
+                    "fields": [],
+                    "field_options": {
+                      "lookup_type": "sales_account"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "more",
+                "label": "More",
+                "type": "section",
+                "fields": [
+                  {
+                    "name": "owner_id",
+                    "label": "Sales owner",
+                    "type": "dropdown",
+                    "fields": []
+                  },
+                  {
+                    "name": "address",
+                    "label": "Address",
+                    "type": "textarea",
+                    "fields": []
+                  },
+                  {
+                    "name": "city",
+                    "label": "City",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "state",
+                    "label": "State",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "zipcode",
+                    "label": "Zip code",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "country",
+                    "label": "Country",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "cf_segment",
+                    "label": "Segment",
+                    "type": "dropdown",
+                    "fields": []
+                  },
+                  {
+                    "name": "cf_seats",
+                    "label": "Seats",
+                    "type": "decimal",
+                    "fields": []
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
@@ -364,7 +485,8 @@
       "type": "number",
       "custom": true,
       "required": false,
-      "readOnly": false
+      "readOnly": false,
+      "decimals": 4
     }
   ]
 }

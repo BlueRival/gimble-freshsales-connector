@@ -125,7 +125,7 @@ function companySent(companyId: string | undefined, current: Row | undefined): P
   return { ok: true, value: { sales_accounts: [{ ...primary.value, is_primary: true }, ...kept] } };
 }
 
-export function contactSent(changes: ContactUpdate, _view: View, { clear, current }: Edit): Outcome<JsonObject> {
+export function contactSent(changes: ContactUpdate, view: View, { clear, current }: Edit): Outcome<JsonObject> {
   const plain = {
     ...entry('first_name', changes.firstName),
     ...entry('last_name', changes.lastName),
@@ -139,6 +139,6 @@ export function contactSent(changes: ContactUpdate, _view: View, { clear, curren
     emailsSent(changes.emails, current),
     phonesSent(changes.phones, phones),
     addressesSent(changes.addresses),
-    customSent(changes.customFields),
+    customSent(changes.customFields, view),
   ]);
 }

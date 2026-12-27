@@ -79,6 +79,6 @@ export function companySent(changes: CompanyUpdate, view: View, { clear }: Edit)
     idPart('ownerId', 'owner_id', changes.ownerId),
     phonesSent(changes.phones, phones),
     addressesSent(changes.addresses),
-    customSent(changes.customFields),
+    customSent(changes.customFields, view),
   ]);
 }

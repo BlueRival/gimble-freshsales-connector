@@ -3,7 +3,7 @@
 // #list_all_sales_activity_fields (the types of custom fields)
 // #create_record_in_custom_module (a record keeps the text of a custom choice, and the id of a standard one)
 import { FieldDefinition, type FieldType, type ObjectType } from '@gimble/server';
-import type { VendorField } from '../vendor/config.js';
+import { FormField, type Forms, type VendorField } from '../vendor/config.js';
 
 /** The fields of one object that back unified fields, by name. */
 export type UnifiedFields = Readonly<Record<string, string>>;
@@ -21,6 +21,9 @@ const types = new Map<string, FieldType>([
   ['radio', 'enum'],
   ['multi_select_dropdown', 'multi_enum'],
   ['auto_complete', 'reference'],
+  ['url', 'url'],
+  ['email', 'email'],
+  ['phone_number', 'phone'],
 ]);
 const targets = new Map<string, ObjectType>([
   ['contact', 'contact'],
@@ -44,13 +47,45 @@ const optionsOf = (field: VendorField) =>
 /** The fields of whole numbers. The CRM does not say so: it cuts the decimals off, or refuses the number. */
 const whole: ReadonlySet<string> = new Set(['annual_revenue', 'probability']);
 
-const scaleOf = (field: VendorField, type: FieldType) =>
-  type === 'number' && !isCustom(field) && whole.has(field.name) ? { decimals: 0 } : {};
+/** A custom number keeps four digits after the point. The CRM rounds a longer one without saying so. */
+const customDecimals = 4;
+
+function scaleOf(field: VendorField, type: FieldType) {
+  if (type !== 'number') return {};
+  if (isCustom(field)) return { decimals: customDecimals };
+  return whole.has(field.name) ? { decimals: 0 } : {};
+}
 
 function detailsOf(field: VendorField, type: FieldType) {
   if (type === 'enum' || type === 'multi_enum') return { options: optionsOf(field) };
   const target = type === 'reference' ? targets.get(field.lookup_type ?? '') : undefined;
   return target === undefined ? {} : { referenceTo: [target] };
+}
+
+/** Every field of the forms, those inside sections and inside other fields included. */
+function formFields({ forms }: Forms): readonly FormField[] {
+  const found: FormField[] = [];
+  const waiting = forms.flatMap(({ fields }) => fields ?? []);
+  for (let next = waiting.pop(); next !== undefined; next = waiting.pop()) {
+    const field = FormField.safeParse(next);
+    if (!field.success) continue;
+    found.push(field.data);
+    waiting.push(...(field.data.fields ?? []));
+  }
+  return found;
+}
+
+/**
+ * The fields with their exact types. The list calls a time a date, a web address a text and a lookup a lookup of
+ * nothing; the forms of the same object say what they are.
+ */
+export function withExactTypes(fields: readonly VendorField[], forms: Forms): readonly VendorField[] {
+  const exact = new Map(formFields(forms).map((field) => [field.name, field]));
+  return fields.map((field) => {
+    const { type, field_options: options } = exact.get(field.name) ?? {};
+    const known = typeof type === 'string' && types.has(type) ? { type } : {};
+    return { ...field, ...known, ...(options?.lookup_type ? { lookup_type: options.lookup_type } : {}) };
+  });
 }
 
 /**

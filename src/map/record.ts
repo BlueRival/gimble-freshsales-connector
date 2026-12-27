@@ -116,11 +116,13 @@ export function idsSent(path: string, ids: readonly string[]): Outcome<readonly 
   return { ok: true, value: sent.filter((id) => id !== undefined) };
 }
 
-export function customSent(customFields: CustomFieldWrite | undefined): Part {
+export function customSent(customFields: CustomFieldWrite | undefined, { definitions }: View): Part {
+  const checkboxes = new Set<string>(definitions.filter(({ type }) => type === 'boolean').map(({ key }) => key));
   if (customFields === undefined) return { ok: true, value: {} };
   const sent: [string, JsonValue][] = [];
   for (const [key, change] of Object.entries(customFields)) {
-    const value = writeValue(change);
+    // A checkbox is never empty in this CRM: it refuses null.
+    const value = change.type === 'clear' && checkboxes.has(key) ? false : writeValue(change);
     if (value === undefined) return invalid(`customFields.${key}`, notAnId);
     sent.push([key, value]);
   }

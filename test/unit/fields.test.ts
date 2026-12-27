@@ -1,4 +1,5 @@
 import { CompanyUpdate, type FieldKey, Instant, type JsonObject, type JsonValue, LocalDate } from '@gimble/server';
+import { fail } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { companies } from '../../src/company.js';
 import { fields } from '../../src/fields.js';
@@ -14,6 +15,7 @@ describe('custom fields', () => {
     definition('cf_day', 'date'),
     definition('cf_when', 'datetime'),
     definition('cf_person', 'reference', { referenceTo: ['contact'] }),
+    definition('cf_vip', 'boolean'),
     definition('industry', 'enum', { custom: false, options: choices(['7', 'Banking']) }),
   );
   const held = {
@@ -50,6 +52,8 @@ describe('custom fields', () => {
       cf_person: { type: 'reference', value: { objectType: 'contact', id: id(20) } },
       cf_day: { type: 'date', value: LocalDate.parse('2026-02-03') },
       cf_text: { type: 'clear' },
+      // A checkbox is never empty: the CRM refuses null.
+      cf_vip: { type: 'clear' },
     };
     await companies.update(ctx, id(1), {
       changes: CompanyUpdate.parse({ customFields }),
@@ -62,6 +66,7 @@ describe('custom fields', () => {
       cf_person: 20,
       cf_day: '2026-02-03',
       cf_text: null,
+      cf_vip: false,
     };
     expect(bodyOf(sent[0])).toEqual({ sales_account: { custom_field: wanted } });
   });
@@ -85,7 +90,7 @@ describe('field definitions', () => {
     ...more,
   });
   const list = async (...given: readonly JsonObject[]) => {
-    const { ctx } = run([{ fields: given }]);
+    const { ctx } = run([{ fields: given }, { forms: [] }]);
     const got = await fields.list(ctx, 'contact');
     return got.ok ? got.value.items : [];
   };
@@ -114,9 +119,54 @@ describe('field definitions', () => {
     ]);
   });
 
+  it('take their exact type and the target of a lookup from the forms, however deep a field is', async () => {
+    const inner = [{ name: 'cf_when', type: 'date_time' }, { name: 'cf_site', type: 'url' }, 'odd'];
+    const outer = [
+      { name: 'cf_person', type: 'auto_complete', field_options: { lookup_type: 'contact' } },
+      { name: 'cf_odd', type: 'something_new', fields: inner },
+      { name: 'cf_size', type: 'decimal' },
+    ];
+    const { ctx } = run([
+      {
+        fields: [
+          field('cf_when', 'date'),
+          field('cf_site', 'text'),
+          field('cf_person', 'auto_complete'),
+          field('cf_odd', 'text'),
+          field('cf_size', 'number'),
+          field('cf_other', 'text'),
+        ],
+      },
+      { forms: [{ fields: [{ name: 'basic_information', type: 'section', fields: outer }] }, {}] },
+    ]);
+    const got = await fields.list(ctx, 'contact');
+    expect(got.ok && got.value.items.map(({ type, readOnly }) => [type, readOnly])).toEqual([
+      ['datetime', false],
+      ['url', false],
+      ['reference', false],
+      ['text', false],
+      ['number', false],
+      ['text', false],
+    ]);
+    expect(got.ok && got.value.items[4]?.decimals).toBe(4);
+  });
+
+  it('keep the type of the list when the API key may not see the forms', async () => {
+    const { ctx } = run([{ fields: [field('cf_when', 'date')] }]);
+    const { json } = ctx.http;
+    const http: typeof ctx.http = {
+      ...ctx.http,
+      json: async (request, ...rest) =>
+        request.url.endsWith('/forms') ? fail('permission_denied', 'No.') : json(request, ...rest),
+    };
+    const got = await fields.list({ ...ctx, http }, 'contact');
+    expect(got.ok && got.value.items.map(({ type }) => type)).toEqual(['date']);
+  });
+
   it('give a deal its currencies and the stages of every pipeline as options', async () => {
     const { ctx } = run([
       { fields: [field('deal_stage_id', 'dropdown', { default: true, label: 'Deal stage' })] },
+      { forms: [] },
       { currencies: [{ id: 5, currency_code: 'EUR' }] },
       {
         deal_pipelines: [

@@ -174,6 +174,6 @@ export function dealSent(changes: DealUpdate, view: View, { clear, current }: Ed
     idPart('ownerId', 'owner_id', changes.ownerId),
     idPart('source', 'lead_source_id', changes.source),
     contactsSent(changes.contactIds, current),
-    customSent(changes.customFields),
+    customSent(changes.customFields, view),
   ]);
 }

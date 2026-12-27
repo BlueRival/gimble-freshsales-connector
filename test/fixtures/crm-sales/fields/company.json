@@ -89,7 +89,7 @@
             "required": false,
             "visible": true,
             "choices": [],
-            "lookup_type": "sales_account"
+            "auto_suggest_url": "/search.json?include=sales_account&q="
           },
           {
             "id": 9855,
@@ -216,7 +216,7 @@
             "id": 10007,
             "name": "cf_checked",
             "label": "Checked",
-            "type": "date_time",
+            "type": "date",
             "default": false,
             "required": false,
             "visible": true,
@@ -294,7 +294,7 @@
             "required": false,
             "visible": true,
             "choices": [],
-            "lookup_type": "sales_account"
+            "auto_suggest_url": "/search.json?include=sales_account&q="
           },
           {
             "id": 10027,
@@ -305,7 +305,188 @@
             "required": false,
             "visible": true,
             "choices": [],
-            "lookup_type": "user"
+            "auto_suggest_url": "/search.json?include=user&q="
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "forms": [
+          {
+            "id": 1,
+            "name": "Default SalesAccount Form",
+            "field_class": "SalesAccount",
+            "fields": [
+              {
+                "name": "basic_information",
+                "label": "Basic information",
+                "type": "section",
+                "fields": [
+                  {
+                    "name": "name",
+                    "label": "Name",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "website",
+                    "label": "Website",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "phone",
+                    "label": "Phone",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "industry_type_id",
+                    "label": "Industry type",
+                    "type": "dropdown",
+                    "fields": []
+                  },
+                  {
+                    "name": "annual_revenue",
+                    "label": "Annual revenue",
+                    "type": "number",
+                    "fields": []
+                  },
+                  {
+                    "name": "number_of_employees",
+                    "label": "Number of employees",
+                    "type": "number",
+                    "fields": []
+                  },
+                  {
+                    "name": "parent_sales_account_id",
+                    "label": "Parent account",
+                    "type": "auto_complete",
+                    "fields": [],
+                    "field_options": {
+                      "lookup_type": "sales_account"
+                    }
+                  },
+                  {
+                    "name": "owner_id",
+                    "label": "Sales owner",
+                    "type": "dropdown",
+                    "fields": []
+                  },
+                  {
+                    "name": "address",
+                    "label": "Address",
+                    "type": "textarea",
+                    "fields": []
+                  },
+                  {
+                    "name": "city",
+                    "label": "City",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "state",
+                    "label": "State",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "zipcode",
+                    "label": "Zip code",
+                    "type": "text",
+                    "fields": []
+                  }
+                ]
+              },
+              {
+                "name": "more",
+                "label": "More",
+                "type": "section",
+                "fields": [
+                  {
+                    "name": "country",
+                    "label": "Country",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "cf_code",
+                    "label": "Code",
+                    "type": "text",
+                    "fields": []
+                  },
+                  {
+                    "name": "cf_memo",
+                    "label": "Memo",
+                    "type": "paragraph",
+                    "fields": []
+                  },
+                  {
+                    "name": "cf_seats",
+                    "label": "Seats",
+                    "type": "decimal",
+                    "fields": []
+                  },
+                  {
+                    "name": "cf_active",
+                    "label": "Active",
+                    "type": "checkbox",
+                    "fields": []
+                  },
+                  {
+                    "name": "cf_renewal",
+                    "label": "Renewal",
+                    "type": "date",
+                    "fields": []
+                  },
+                  {
+                    "name": "cf_checked",
+                    "label": "Checked",
+                    "type": "date_time",
+                    "fields": []
+                  },
+                  {
+                    "name": "cf_segment",
+                    "label": "Segment",
+                    "type": "dropdown",
+                    "fields": []
+                  },
+                  {
+                    "name": "cf_size",
+                    "label": "Size",
+                    "type": "radio",
+                    "fields": []
+                  },
+                  {
+                    "name": "cf_tags",
+                    "label": "Tags",
+                    "type": "multi_select_dropdown",
+                    "fields": []
+                  },
+                  {
+                    "name": "cf_partner",
+                    "label": "Partner",
+                    "type": "auto_complete",
+                    "fields": [],
+                    "field_options": {
+                      "lookup_type": "sales_account"
+                    }
+                  },
+                  {
+                    "name": "cf_manager",
+                    "label": "Manager",
+                    "type": "auto_complete",
+                    "fields": [],
+                    "field_options": {
+                      "lookup_type": "user"
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
@@ -498,7 +679,8 @@
       "type": "number",
       "custom": true,
       "required": false,
-      "readOnly": false
+      "readOnly": false,
+      "decimals": 4
     },
     {
       "objectType": "company",
