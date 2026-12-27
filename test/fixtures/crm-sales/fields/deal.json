@@ -293,7 +293,8 @@
       "custom": false,
       "required": false,
       "readOnly": false,
-      "unifiedField": "probability"
+      "unifiedField": "probability",
+      "decimals": 0
     },
     {
       "objectType": "deal",

@@ -1,6 +1,7 @@
 import { CompanyCreate, ContactUpdate, DealUpdate, MeetingUpdate, NoteCreate, NoteUpdate } from '@gimble/server';
 import { type CallContext, type FieldCache, fail, type Outcome } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
+import { classify } from '../../src/classify.js';
 import { companies } from '../../src/company.js';
 import { contacts } from '../../src/contact.js';
 import { deals } from '../../src/deal.js';
@@ -88,13 +89,19 @@ describe('input this CRM has no place for', () => {
     const two = [1, 2].map(() => ({ kind: 'other', city: 'Springfield' }));
     const got = [
       await companies.create(ctx, CompanyCreate.parse({ name: 'x', addresses: two })),
-      await companies.create(ctx, CompanyCreate.parse({ name: 'x', addresses: [{ kind: 'billing', city: 'x' }] })),
+      await companies.create(ctx, CompanyCreate.parse({ name: 'x', annualRevenue: { amount: '10.5' } })),
       await notes.create(ctx, NoteCreate.parse({ body: 'x', links: [{ objectType: 'lead', id: '1' }] })),
       await notes.create(ctx, NoteCreate.parse({ body: 'x', links: [{ objectType: 'contact', id: 'x' }] })),
       await tasks.list(ctx, { cursor: 'overdue:1' }),
     ];
     expect(got.map(codeOf)).toEqual(got.map(() => 'validation_failed'));
     expect(sent).toEqual([]);
+  });
+
+  it('does not include an address of another kind, which is kept without its kind', async () => {
+    const { ctx, sent } = run([{ sales_account: { id: 1 } }, { sales_account: { id: 1, name: 'x' } }], cacheOf());
+    await companies.create(ctx, CompanyCreate.parse({ name: 'x', addresses: [{ kind: 'billing', city: 'Lowhaven' }] }));
+    expect(sent[0]?.body).toMatchObject({ value: { sales_account: { city: 'Lowhaven' } } });
   });
 
   it('is an all-day meeting that starts within a day or has no length', async () => {
@@ -125,5 +132,15 @@ describe('an update that changes nothing in the CRM', () => {
     const { ctx, sent } = run([{ sales_account: account(1) }]);
     expect(await companies.delete(ctx, id(1))).toEqual({ ok: true, value: undefined });
     expect(sent[0]?.method).toBe('DELETE');
+  });
+});
+
+describe('a refused record', () => {
+  it.each([
+    ['duplicate', ['Name has already been taken', 'Mcr error {"message"=>"Company is not unique"}']],
+    ['validation_failed', ['Probability Must be a number between 0 and 100']],
+  ])('is %s for the message %o', (code, message) => {
+    const bodyText = JSON.stringify({ errors: { code: 400, message } });
+    expect(classify({ status: 400, headers: {}, bodyText })).toMatchObject({ kind: 'error', error: { code } });
   });
 });

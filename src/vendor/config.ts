@@ -21,12 +21,23 @@ export const VendorPipelines = z.looseObject({
 export type VendorPipeline = z.infer<typeof VendorPipelines>['deal_pipelines'][number];
 
 export const VendorStages = z.looseObject({
-  deal_stages: z.array(z.looseObject({ id: Id, name: z.string().nullish(), deal_pipeline_id: Id.nullish() })),
+  deal_stages: z.array(
+    z.looseObject({
+      id: Id,
+      name: z.string().nullish(),
+      deal_pipeline_id: Id.nullish(),
+      /** `Open`, `Closed Won` or `Closed Lost`. */
+      forecast_type: z.string().nullish(),
+    }),
+  ),
 });
 export type VendorStage = z.infer<typeof VendorStages>['deal_stages'][number];
 
+/** A number for a choice an account can edit, and a word such as `Task` or a time zone for one it cannot. */
+const ChoiceId = z.union([z.number(), z.string().min(1)]).transform(String);
+
 const Choice = z.looseObject({
-  id: Id,
+  id: ChoiceId,
   value: z.string().nullish(),
   choice_type: z.number().nullish(),
   is_active: z.boolean().nullish(),

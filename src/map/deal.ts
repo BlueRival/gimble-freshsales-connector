@@ -10,6 +10,7 @@ import {
   type JsonValue,
 } from '@gimble/server';
 import type { Outcome } from '@gimble/server/connector';
+import { VendorStages } from '../vendor/config.js';
 import { type Body, Id, type Row } from '../vendor/record.js';
 import type { UnifiedFields } from './fields.js';
 import {
@@ -29,6 +30,7 @@ import {
   text,
   valueAt,
   type View,
+  wholePart,
 } from './record.js';
 import { outcomeOf } from './stage.js';
 import { dateOf } from './time.js';
@@ -64,6 +66,13 @@ export function dealJoined(row: Row, body: Body | undefined): Row {
   return { ...row, ...entry('sales_account_id', accountId), contact_ids: contactsIn(row, body) ?? null };
 }
 
+/** A deal with what the CRM says of its stage, from the stages that come beside one deal and beside a list. */
+export function withForecast(row: Row, body: Body | undefined): Row {
+  const id = linkedId(row, 'deal_stage_id');
+  const stage = VendorStages.safeParse(body).data?.deal_stages.find((each) => each.id === id);
+  return { ...row, ...entry('stage_forecast', stage?.forecast_type ?? undefined) };
+}
+
 /** The contacts of a deal, or undefined when the answer does not say. */
 function contactsIn(row: Row, body: Body | undefined) {
   const own = Id.array().safeParse(valueAt(row, 'contact_ids')).data ?? idsIn(valueAt(row, 'contacts'));
@@ -86,7 +95,8 @@ function stageOf(record: Row, { definitions }: View) {
   const pipelineId = linkedId(record, 'deal_pipeline_id');
   const stageId = linkedId(record, 'deal_stage_id');
   const name = optionsOf(definitions, 'deal_stage_id').find(({ key }) => key === stageId)?.label ?? '';
-  const outcome = outcomeOf(name, text(record, 'closed_date') === undefined ? undefined : true);
+  const forecast = text(record, 'stage_forecast');
+  const outcome = outcomeOf({ name, forecast }, text(record, 'closed_date') === undefined ? undefined : true);
   return pipelineId && stageId && outcome ? { pipelineId, stageId, outcome } : undefined;
 }
 
@@ -142,17 +152,21 @@ function contactsSent(contactIds: readonly string[] | undefined, current: Row | 
   };
 }
 
+/** The probability of a deal that also gets a stage, which is written after it: beside it the CRM takes the stage's. */
+export function dealSentAfter({ deal_stage_id: stage, probability }: JsonObject): JsonObject | undefined {
+  return stage === undefined || typeof probability !== 'number' ? undefined : { probability };
+}
+
 export function dealSent(changes: DealUpdate, view: View, { clear, current }: Edit): Outcome<JsonObject> {
-  const { probability } = changes;
   const plain = {
     ...entry('name', changes.name),
     ...entry('expected_close', changes.closeDate),
-    ...entry('probability', probability === undefined ? undefined : Number(probability)),
   };
   return joinParts([
     clearedSent(dealUnified, clear),
     { ok: true, value: plain },
     amountSent(changes.amount, view),
+    wholePart('probability', 'probability', changes.probability),
     idPart('pipelineId', 'deal_pipeline_id', changes.pipelineId),
     idPart('stageId', 'deal_stage_id', changes.stageId),
     idPart('lostReason', 'deal_reason_id', changes.lostReason),

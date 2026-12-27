@@ -33,7 +33,8 @@ npm install @gimble/server @gimble/freshsales
 From Freshworks: [Authentication](https://developers.freshworks.com/crm/api/#authentication).
 
 1. In Freshsales, click your profile picture and select **Profile Settings**.
-2. Open the **API Settings** tab. It shows the API key, and below it the bundle alias, such as `example.myfreshworks.com`.
+2. Open the **API Settings** tab. It shows the API key, and below it the bundle alias, such as
+   `example.myfreshworks.com/crm/sales`.
 
 ### 3. Options
 
@@ -110,15 +111,16 @@ account. The Pro plan allows 2,000 in an hour and the Enterprise plan 5,000; pas
 - Contacts: the same operations, with search by exact email or name. A last name is required. A contact has one work and
   one mobile number, and one address. Its company is its primary account; its other accounts are kept and not read.
 - Leads: none. In Freshsales, a lead is a contact in an early lifecycle stage.
-- Deals: list, get, create, update, delete, and search by exact name. An amount and a company are required.
-- Pipelines: list and get, read only. A stage that closes a deal is won or lost by the word Won or Lost in its name,
-  since the API has nothing else to tell them apart. When a closing stage has neither, reading the pipelines, or a deal
-  closed in it, returns `response_invalid`.
+- Deals: list, get, create, update, delete, and search by exact name. An amount and a company are required. A close date
+  cannot be cleared, and neither can a probability. A probability is a whole number, and so is the revenue of a company.
+- Pipelines: list and get, read only.
 - Tasks: list, get, create, update and delete. A subject, a due time, an owner and one link are required.
 - Meetings (appointments): the same operations. The owner is the user who made the meeting and cannot be set. Attendees
-  are contacts or users, and are set when the meeting is created.
+  are contacts or users, and are set when the meeting is created. Freshsales adds the user who makes it to them.
 - Notes: create, update and delete. The API cannot read a note, so its link is not returned.
 - Tasks, meetings and notes link to one contact, company or deal.
+- Freshsales keeps a website without `https://`, and a phone number without the characters between its digits. It keeps one
+  address, without its kind.
 - Every other field, standard or custom, is in `customFields`. The standard ones are read only. The value of a custom
   choice is its text. A lookup can be written when it points to a contact, a company, a deal or a user.
 - Lists come 25 records at a time. A listed record that lacks some of its fields is read again on its own, one request
@@ -146,18 +148,11 @@ returns `unavailable` for it.
 
 These are inferred from the documentation, or are not stated in it, and wait for the live tests:
 
-- Which view holds all records, and that a page holds 25. For deals it is the view named Recent Deals, which the
-  documentation uses to fetch all deals.
-- How the contacts of a deal are named in an answer.
-- The names of the stages that win and lose a deal, in accounts that changed them.
 - That an empty value clears a field.
 - That a custom choice is kept as its text, and several choices as one text with semicolons.
-- How the email addresses of a contact are changed, and that the accounts sent for a contact replace the ones it has.
 - That the end date of an all-day appointment is its last day.
 - That the filters for open and completed tasks and appointments together give all of them.
-- The names in the answers that list users and currencies.
 - Whether the limits count for an account or for a user.
-- How a duplicate is reported.
 - That a workflow calls the address with its query, and fills in an id as digits.
 - Accounts on the older `freshsales.io` addresses. Setup refuses those now.
 

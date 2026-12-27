@@ -41,6 +41,12 @@ const optionsOf = (field: VendorField) =>
     return { key: isCustom(field) ? label : id, label, active: active !== false, order };
   });
 
+/** The fields of whole numbers. The CRM does not say so: it cuts the decimals off, or refuses the number. */
+const whole: ReadonlySet<string> = new Set(['annual_revenue', 'probability']);
+
+const scaleOf = (field: VendorField, type: FieldType) =>
+  type === 'number' && !isCustom(field) && whole.has(field.name) ? { decimals: 0 } : {};
+
 function detailsOf(field: VendorField, type: FieldType) {
   if (type === 'enum' || type === 'multi_enum') return { options: optionsOf(field) };
   const target = type === 'reference' ? targets.get(field.lookup_type ?? '') : undefined;
@@ -65,6 +71,7 @@ export function definitionOf(objectType: ObjectType, field: VendorField, unified
     required: field.required === true,
     readOnly: unifiedField === undefined && !(isCustom(field) && writable),
     ...details,
+    ...scaleOf(field, type),
     ...(unifiedField === undefined ? {} : { unifiedField }),
   });
 }

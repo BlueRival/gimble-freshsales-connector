@@ -50,13 +50,14 @@ export function addressesOf(record: Row, kind: Address['kind']): readonly Addres
   return Object.keys(address).length > 0 ? [Address.parse({ kind, ...address })] : [];
 }
 
-/** The parts of the address to send. A part it leaves out is emptied, and no address empties them all. */
-export function addressesSent(addresses: readonly Address[] | undefined, kind: Address['kind']): Part {
+/**
+ * The parts of the address to send, whatever its kind: the CRM keeps no kind. A part it leaves out is emptied, and no
+ * address empties them all.
+ */
+export function addressesSent(addresses: readonly Address[] | undefined): Part {
   if (addresses === undefined) return { ok: true, value: {} };
   const [first, ...rest] = addresses;
-  if (rest.length > 0 || (first !== undefined && first.kind !== kind)) {
-    return invalid('addresses', `This CRM keeps one address on a record, of the kind ${kind}. Give at most that one.`);
-  }
+  if (rest.length > 0) return invalid('addresses', 'This CRM keeps one address on a record. Give at most one.');
   const { line1, line2, line3, city, region, postalCode, country } = first ?? {};
   const street = [line1, line2, line3].filter((line) => line !== undefined && line !== '').join('\n');
   const values = [street === '' ? undefined : street, city, region, postalCode, country];

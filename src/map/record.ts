@@ -45,6 +45,15 @@ export function text(record: Row, key: string): string | undefined {
   return typeof value === 'string' && value.trim() !== '' ? value : undefined;
 }
 
+/** A number for a field that keeps whole numbers only. The CRM cuts the decimals off one, or refuses it. */
+export function wholePart(path: string, key: string, amount: Decimal | undefined): Part {
+  if (amount === undefined) return { ok: true, value: {} };
+  const value = Number(amount);
+  return Number.isInteger(value)
+    ? { ok: true, value: { [key]: value } }
+    : invalid(path, 'This CRM keeps whole numbers only here. Send one without decimals.');
+}
+
 /** An amount or a number, which comes as a number or as a text such as "23456.0". */
 export function decimalAt(record: Row, key: string): Decimal | undefined {
   const value = valueAt(record, key);

@@ -18,6 +18,7 @@ export const messages = {
   permission: 'The user who signed in may not do this in the CRM. Ask an administrator for the missing permission.',
   missing: 'The CRM has no such record.',
   input: 'The CRM refused the input.',
+  duplicate: 'The CRM already has a record with this value. Find that one, or send another value.',
   redirect: 'The CRM answered with a redirect, which Gimble does not follow.',
   rejected: 'The CRM refused the request.',
   down: 'The CRM could not handle the request.',
@@ -29,6 +30,14 @@ const byStatus = new Map<number, Meaning>([
   [403, ['permission_denied', messages.permission]],
   [404, ['not_found', messages.missing]],
 ]);
+
+/** In an answer of 400 to a value that another record has. The sentence before it is in the language of the user. */
+const isDuplicate = /\bis not unique\b/;
+
+function meaningOf(status: number, message = ''): Meaning {
+  if (status === 400 && isDuplicate.test(message)) return ['duplicate', messages.duplicate];
+  return byStatus.get(status) ?? ['rejected', messages.rejected];
+}
 
 const refused = ([code, message]: Meaning, diagnostic: { code?: string; message?: string }): Classification => ({
   kind: 'error',
@@ -49,7 +58,7 @@ function failed({ status, headers, bodyText }: HttpResponse): Classification {
   if (status === 429) return { kind: 'retry', reason: 'rate_limited', ...delayOf(headers), diagnostic: vendor };
   if (status === 503) return { kind: 'retry', reason: 'unavailable', ...delayOf(headers), diagnostic: vendor };
   if (status >= 500) return refused(['unavailable', messages.down], vendor);
-  return refused(byStatus.get(status) ?? ['rejected', messages.rejected], vendor);
+  return refused(meaningOf(status, message), vendor);
 }
 
 export const classify: Classifier = (response) => {
