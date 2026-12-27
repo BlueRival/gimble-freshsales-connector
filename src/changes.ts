@@ -5,25 +5,35 @@
 // conditions)
 // 50000002418-how-to-use-workflows-with-webhooks- (request type, callback URL, custom header "Name: value", encoding,
 // advanced content, the placeholders of the ids)
+// The words of the steps are those of the page in an account, as seen on 2026-12-27.
 import type { ObjectType, WatchStep } from '@gimble/server';
 import { fail, parseJson, sameSecret, type StartInput, type WatchChanges } from '@gimble/server/connector';
 import { z } from 'zod';
 
 const header = 'X-Gimble-Secret';
 
-/** The objects whose id has a documented placeholder: the module of the workflow, and the placeholder. */
+/**
+ * The objects whose id has a documented placeholder: the module of the workflow, the word for one record, and the
+ * placeholder.
+ */
 const modules = [
-  { objectType: 'company', module: 'Accounts', id: '{{sales_account.id}}' },
-  { objectType: 'contact', module: 'Contacts', id: '{{contact.id}}' },
-  { objectType: 'deal', module: 'Deals', id: '{{deal.id}}' },
-] as const satisfies readonly { readonly objectType: ObjectType; readonly module: string; readonly id: string }[];
+  { objectType: 'company', module: 'Accounts', one: 'account', id: '{{sales_account.id}}' },
+  { objectType: 'contact', module: 'Contacts', one: 'contact', id: '{{contact.id}}' },
+  { objectType: 'deal', module: 'Deals', one: 'deal', id: '{{deal.id}}' },
+] as const satisfies readonly {
+  readonly objectType: ObjectType;
+  readonly module: string;
+  readonly one: string;
+  readonly id: string;
+}[];
 
 const triggers = [
-  { change: 'created', trigger: 'When the record is created', more: '' },
+  { change: 'created', trigger: 'created', runs: 'once for each', conditions: 'Remove the empty condition.' },
   {
     change: 'updated',
-    trigger: 'When the record is created or updated',
-    more: ' Add a condition "is changed" for each field to watch, and match any of them.',
+    trigger: 'created or updated',
+    runs: 'repeatedly for the same',
+    conditions: 'Add a condition "is changed" for each field to watch, and choose to match any of them.',
   },
 ] as const;
 
@@ -36,16 +46,18 @@ const Sent = z.strictObject({
 
 function stepsFor({ address, secret, objectTypes }: StartInput): readonly WatchStep[] {
   const wanted = modules.filter(({ objectType }) => objectTypes.includes(objectType));
-  return wanted.flatMap(({ objectType, module, id }) =>
-    triggers.map(({ change, trigger, more }) => ({
+  return wanted.flatMap(({ objectType, module, one, id }) =>
+    triggers.map(({ change, trigger, runs, conditions }) => ({
       text:
-        `Under Admin Settings, Teams & Territories, Workflows, create a workflow for ${module} that runs recurrently ` +
-        `for the same record.${more} Add the action "Trigger webhook" with the request type POST, the encoding JSON ` +
-        'and advanced content, then turn the workflow on.',
+        `Under Admin Settings, Teams & Territories, Workflows, create a workflow for ${module}. ${conditions} ` +
+        'Add the action "Trigger webhook" with the request method POST, the encoding format JSON and an advanced ' +
+        'request body, save it, then enable the workflow.',
       values: [
-        { label: 'Trigger', value: trigger },
+        { label: 'Trigger', value: `when ${one} is ${trigger}` },
+        { label: 'Run this workflow', value: `${runs} ${one}` },
         { label: 'Callback URL', value: address },
-        { label: 'Custom header', value: `${header}: ${secret}` },
+        { label: 'Custom header key', value: header },
+        { label: 'Custom header value', value: secret },
         { label: 'Content', value: JSON.stringify({ object: objectType, change, id } satisfies z.infer<typeof Sent>) },
       ],
     })),

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.10 - 2026-12-27
+
+- Fix: the steps for a watch match the words and fields of Freshsales' page.
+
 ## 0.0.9 - 2026-12-27
 
 - Fixed: the kind of a contact's email address was always `other`.

@@ -139,7 +139,6 @@ These are inferred from the documentation, or are not stated in it, and no call 
 
 - That the lists leave out the tasks and meetings of other users. The test account has one user.
 - Whether the limits count for an account or for a user.
-- That a workflow calls the address with its query, and fills in an id as digits.
 - Accounts on the older `freshsales.io` addresses. Setup refuses those now.
 
 Home page: https://bluerival.com/oss/gimble/freshsales
