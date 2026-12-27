@@ -172,6 +172,27 @@ describe('a contact', () => {
     });
   });
 
+  it('reads the kinds of its addresses, which Freshsales answers with a capital letter', async () => {
+    const held = ['Work', 'Personal', 'Other', null, 'Home'].map((label, index) => ({
+      id: index,
+      value: `ada${String(index)}@example.test`,
+      is_primary: index === 0,
+      label,
+    }));
+    const { ctx } = run([{ contact: contact(1, { emails: held }) }]);
+    const got = await contacts.get(ctx, id(1), {});
+    const kinds = got.ok ? got.value.emails.map(({ kind }) => kind) : got;
+    expect(kinds).toEqual(['work', 'personal', 'other', 'other', 'other']);
+  });
+
+  it('refuses to be left without an address, before the write', async () => {
+    const { ctx, sent } = run([{ contact: contact(1) }]);
+    expect(pathOf(await contacts.create(ctx, ContactCreate.parse({ lastName: 'Example', emails: [] })))).toBe('emails');
+    const edit = { changes: ContactUpdate.parse({ emails: [] }), options: {} };
+    expect(pathOf(await contacts.update(ctx, id(1), edit))).toBe('emails');
+    expect(sent.every(({ method }) => method === 'GET')).toBe(true);
+  });
+
   it('refuses a kind of phone number it has no place for', async () => {
     const { ctx } = run([]);
     const phones = [{ number: '1', kind: 'fax', primary: true }];

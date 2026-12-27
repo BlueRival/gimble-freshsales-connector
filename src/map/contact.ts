@@ -4,7 +4,9 @@
 // #create_contact (sales_accounts: at most ten, exactly one of them primary)
 // #clone_a_contact (emails: id, value, is_primary, label, _destroy)
 // How a write changes the email addresses is not stated. A list goes in the form they are read in, and one that is
-// removed goes with _destroy, as for the members of a team.
+// removed goes with _destroy, as for the members of a team. Seen in an account on 2026-12-27: several addresses change
+// that way in one write; a label is taken in any case and answered with a capital letter; a contact without an address
+// is refused.
 import { Contact, type ContactUpdate, EmailAddress, type JsonObject, type JsonValue } from '@gimble/server';
 import { normalizeEmail, type Outcome } from '@gimble/server/connector';
 import { z } from 'zod';
@@ -18,6 +20,7 @@ import {
   type Edit,
   entry,
   idPart,
+  invalid,
   joinParts,
   linkedId,
   type Part,
@@ -52,7 +55,10 @@ const HeldEmails = z.array(
 const heldEmails = (record: Row | undefined) => (record && HeldEmails.safeParse(valueAt(record, 'emails')).data) ?? [];
 
 const kinds: ReadonlySet<string> = new Set(['work', 'personal']);
-const kindOf = (label: string | null | undefined) => (label && kinds.has(label) ? label : 'other');
+function kindOf(label: string | null | undefined): string {
+  const kind = label?.toLowerCase() ?? '';
+  return kinds.has(kind) ? kind : 'other';
+}
 
 export function emailsOf(record: Row): readonly EmailAddress[] {
   const held = heldEmails(record);
@@ -96,6 +102,7 @@ export function contactOf(record: Row, view: View): Contact {
 /** The addresses to send: those given, with the id of one the contact already has, and the ones to remove. */
 function emailsSent(emails: ContactUpdate['emails'], current: Row | undefined): Part {
   if (emails === undefined) return { ok: true, value: {} };
+  if (emails.length === 0) return invalid('emails', 'This CRM keeps no contact without an email address. Give one.');
   const held = heldEmails(current);
   const primary = Math.max(
     0,

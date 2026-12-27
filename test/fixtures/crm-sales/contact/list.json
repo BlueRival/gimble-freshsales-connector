@@ -44,7 +44,7 @@
                 "id": 91,
                 "value": "cy@example.test",
                 "is_primary": true,
-                "label": "work",
+                "label": "Work",
                 "_destroy": false
               }
             ],
@@ -81,7 +81,7 @@
               "id": 91,
               "value": "cy@example.test",
               "is_primary": true,
-              "label": "work",
+              "label": "Work",
               "_destroy": false
             }
           ],
@@ -127,7 +127,7 @@
                 "id": 91,
                 "value": "cy@example.test",
                 "is_primary": true,
-                "label": "work",
+                "label": "Work",
                 "_destroy": false
               }
             ],
