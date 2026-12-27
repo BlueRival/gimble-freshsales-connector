@@ -78,25 +78,6 @@ They copy the two values into your form. The link has the rights of the user who
 
 To receive changes, an administrator makes workflows by hand: see [Changes](#changes).
 
-## Live test
-
-`npm run test:live` runs the connector checks against a real Freshsales account. It is never part of
-`npm test` or CI. It reads these environment variables, and stops before any request when a required one is missing:
-
-| Variable                         | What it holds                                                                                                                                                                                                       |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GIMBLE_FRESHSALES_BUNDLE_ALIAS` | Required: the bundle alias, such as `example.myfreshworks.com`.                                                                                                                                                     |
-| `GIMBLE_FRESHSALES_API_KEY`      | Required: the API key of a user of the test account.                                                                                                                                                                |
-| `GIMBLE_LIVE_SEED`               | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                                                                    |
-| `GIMBLE_LIVE_PROFILE`            | Optional: `hard` writes names with quotes and accents and empties every field that can be emptied.                                                                                                                  |
-| `GIMBLE_LIVE_RECORD`             | Optional: `1` saves every call of the run under `test/fixtures/`, with the key and the address of the account replaced, for `npm test` to replay.                                                                   |
-| `GIMBLE_LIVE_ADDRESS`            | Optional: a public https address that forwards to `http://localhost:8766` on your machine, such as that of a tunnel. With it, the run also checks that the CRM reports the records it creates, updates and deletes. |
-
-With `GIMBLE_LIVE_ADDRESS`, the run prints the workflows to make in Freshsales, with the secret of the watch, and goes on
-once you open `http://localhost:8766/done`. Delete the workflows afterwards.
-
-The run creates records and deletes them at the end. Use an account that holds nothing else.
-
 ## Request limits
 
 The connector paces requests to the limits of the Free and Growth plans: 400 in a minute and 1,000 in an hour for each
@@ -153,7 +134,7 @@ returns `unavailable` for it.
 
 ## Not yet checked against a Freshsales account
 
-These are inferred from the documentation, or are not stated in it, and wait for the live tests:
+These are inferred from the documentation, or are not stated in it, and no call to the CRM has confirmed them:
 
 - That the lists leave out the tasks and meetings of other users. The test account has one user.
 - Whether the limits count for an account or for a user.
