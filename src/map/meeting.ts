@@ -128,6 +128,17 @@ function attendeesSent(attendees: MeetingUpdate['attendees']): Part {
   return { ok: true, value: sent.length === 0 ? {} : { appointment_attendees_attributes: sent } };
 }
 
+/**
+ * The maker of a new meeting as its attendee, when it has none. The CRM lists a meeting only for its attendees, and
+ * adds the maker itself only beside others (both seen in an account).
+ */
+export function makerSent(made: Row): JsonObject | undefined {
+  const maker = linkedId(made, 'creater_id');
+  const attendees = made['appointment_attendee_ids'];
+  if (!Array.isArray(attendees) || attendees.length > 0 || maker === undefined) return undefined;
+  return { appointment_attendees_attributes: [{ attendee_type: USER_TYPE, attendee_id: Number(maker) }] };
+}
+
 export function meetingSent(changes: MeetingUpdate, view: View, { clear, current }: Edit): Outcome<JsonObject> {
   const plain = {
     ...entry('title', changes.subject),

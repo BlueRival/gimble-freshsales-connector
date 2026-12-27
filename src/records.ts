@@ -28,6 +28,8 @@ export interface RecordKind<Unified, Changes> {
   readonly named?: (row: Row, body: Body) => Row;
   /** What an update sends in a second request, for a value the CRM ignores in the first. */
   readonly sentAfter?: (body: JsonObject) => JsonObject | undefined;
+  /** What a new record still needs, from the answer to its creation. */
+  readonly sentAfterCreate?: (made: Row) => JsonObject | undefined;
   readonly joinsLists?: true;
   /** The unified record, or undefined when the record does not say enough for one. */
   readonly read: (row: Row, view: View) => Unified | undefined;
@@ -169,6 +171,22 @@ async function get<Unified, Changes>(
 const filled = (body: JsonObject): JsonObject =>
   Object.fromEntries(Object.entries(body).filter(([, value]) => value !== null));
 
+/** Gives a new record what it still needs, and reads it. */
+async function finished<Unified, Changes>(
+  kind: RecordKind<Unified, Changes>,
+  ctx: CallContext,
+  made: Row,
+): Promise<Outcome<Unified>> {
+  const { objectType, path, name, sentAfterCreate } = kind;
+  const more = sentAfterCreate?.(made);
+  if (more !== undefined) {
+    const target = request(ctx, `${objectType}.create`, `${path}/${made.id}`);
+    const done = await ctx.http.text(sending(target, 'PUT', { [name]: more }), classify);
+    if (!done.ok) return done;
+  }
+  return get(kind, ctx, { id: made.id, operation: 'create' });
+}
+
 async function create<Unified, Changes>(
   kind: RecordKind<Unified, Changes>,
   ctx: CallContext,
@@ -182,9 +200,9 @@ async function create<Unified, Changes>(
   const sent = sending(request(ctx, `${objectType}.create`, path), 'POST', { [name]: filled(body.value) });
   const made = await answerOf(ctx, sent, oneOf(name));
   if (!made.ok) return made;
-  const { id } = made.value.row;
-  const read = await get(kind, ctx, { id, operation: 'create' });
-  return read.ok ? read : { ...read, error: { ...read.error, partial: [{ objectType, id }] } };
+  const { row } = made.value;
+  const read = await finished(kind, ctx, row);
+  return read.ok ? read : { ...read, error: { ...read.error, partial: [{ objectType, id: row.id }] } };
 }
 
 /** What an update asks for. */

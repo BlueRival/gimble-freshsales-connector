@@ -61,8 +61,7 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   `permission_denied`, `404` is `not_found`, `429` is `rate_limited` (no `Retry-After` is documented, so core's
   backoff applies), `500` is `unavailable`. Accounts created before 2018-08-17 return `500` for validation errors; the
   connector cannot tell those apart, which a README note says.
-- Unsettled: reading
-  notes; whether limits count per account or per user; rate limit headers; the older
+- Unsettled: whether limits count per account or per user; the older
   `freshsales.io` hosts; whether a free test account exists beyond the trial (14 days; no free plan was listed in December 2026).
 
 - Seen in an account on 2026-12-27:
@@ -83,6 +82,20 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     changes nothing. A custom choice is kept as its text, also with a comma in it.
   - `null` empties a custom field of every type but the checkbox, which refuses it.
   - A url field takes only a web address, with or without `https://`.
+  - The lists of tasks and appointments are those of the user of the API key. A task made without `owner_id` is answered
+    with its maker as the owner and is in no list until the owner is sent. An appointment is in no list until the user is
+    an attendee; Freshsales adds the maker only when others attend, so the connector adds the maker to one without
+    attendees. That a second user's records are left out is inferred: the account has one user.
+  - The task filters `open` and `completed` together give all tasks; overdue ones are open. The appointment filter
+    `complete` gave every appointment, those to come included, and `open` those that have not ended, so a list can name
+    an appointment twice.
+  - An all-day appointment is kept from 09:00Z on its first day to 18:00Z on its last, whatever its time zone.
+  - A duplicate is a 400 whose message holds `is not unique`: a name of an account, an address of a contact.
+  - A new address sent without an id takes the place of the one address a contact has. An empty list of accounts
+    unlinks all of them.
+  - Notes cannot be read by id (404). `contacts/<id>/notes` lists those of one contact.
+  - Every answer has `per-min-x-ratelimit-limit`, `-remaining` and `-reset`, and `x-ratelimit-limit`, `-remaining` and
+    `-reset`: 400 a minute and 5,000 an hour in the trial.
   - The view All Deals exists beside Recent Deals. A page holds 25 records.
   - A duplicate is a `400` with "is not unique" in the message. The other sentences come in any language.
   - The accounts sent for a contact replace the ones it has. The user who makes a meeting becomes an attendee.
