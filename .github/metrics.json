@@ -5,8 +5,7 @@
     "functions": 99.63,
     "statements": 98.21
   },
-  "tests": 183,
-  "testSeconds": 0.5,
+  "testSeconds": 0.4,
   "lintWarnings": 0,
   "vulnerabilities": 0,
   "size": {
