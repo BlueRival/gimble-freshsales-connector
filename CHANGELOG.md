@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.6 - 2026-12-27
+
+- Fixed: a meeting made without attendees is found by `list` and by a sync. Its maker becomes its attendee.
+
 ## 0.0.5 - 2026-12-27
 
 - Fixed: a custom date with a time keeps its time, a web address is of the type `url`, and a custom lookup can be written.
