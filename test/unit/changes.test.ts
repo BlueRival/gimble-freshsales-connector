@@ -17,13 +17,22 @@ describe('changes', () => {
     const steps = got.ok ? (got.value.steps ?? []) : [];
     expect(steps).toHaveLength(4);
     expect(steps[0]).toEqual({
-      text: expect.stringContaining('Accounts'),
+      text: expect.stringMatching(/for Accounts\. Remove the empty condition\./),
       values: [
-        { label: 'Trigger', value: 'When the record is created' },
+        { label: 'Trigger', value: 'when account is created' },
+        { label: 'Run this workflow', value: 'once for each account' },
         { label: 'Callback URL', value: address },
-        { label: 'Custom header', value: 'X-Gimble-Secret: s-1' },
+        { label: 'Custom header key', value: 'X-Gimble-Secret' },
+        { label: 'Custom header value', value: 's-1' },
         { label: 'Content', value: '{"object":"company","change":"created","id":"{{sales_account.id}}"}' },
       ],
+    });
+    expect(steps[3]).toMatchObject({
+      text: expect.stringContaining('"is changed"'),
+      values: expect.arrayContaining([
+        { label: 'Trigger', value: 'when deal is created or updated' },
+        { label: 'Run this workflow', value: 'repeatedly for the same deal' },
+      ]),
     });
     expect((await changes.stop(callContext(http), { attributes: {} })).ok).toBe(true);
   });

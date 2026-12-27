@@ -109,5 +109,10 @@ this Email to submit the form.`, also when the contact has a phone number and al
   one we define. Companies, contacts and deals only, because only their ids have a documented placeholder. Workflows have
   no trigger for a delete. An update counts only when it changes a field in the conditions of the workflow, so
   `modifiedSince` still finds the others.
-- Unsettled for changes: whether the address keeps its query, which holds the id of the watch; whether the placeholder of
-  an id gives digits only; whether "is changed" is offered for every type of field.
+- What workflows send, seen in an account on 2026-12-27 with contacts:
+  - The address keeps its query, which holds the id of the watch. The id is digits only, and `Content-Type` is
+    `application/json`. A request arrives within about 2 seconds.
+  - A workflow for new or updated records with "Job title is changed" ran for each update of the job title, and neither
+    for the new contact, which had a job title, nor for an update of its last name.
+  - A workflow for new records runs once its empty first condition is removed.
+  - "is changed" is offered for text, number, checkbox, choice, date, lookup and tags fields.
