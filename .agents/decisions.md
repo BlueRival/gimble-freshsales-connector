@@ -15,7 +15,9 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   account id endpoint, so `tenant.tenantId` is the bundle alias in lower case.
 - allowedHosts: `*.myfreshworks.com` and `*.freshworks.com`. A bundle alias outside them is `validation_failed`.
 - Objects:
-  - user: the owners selector, `list` only (id and name; no email, so user search is not declared).
+  - user: the owners selector, the one list of all users. `get` and the search by email or name read that list and pick
+    from it. Each user has an email address and `is_active` (seen in an account on 2026-12-28; the reference shows an id
+    and a name). A user that is not active is `archived`.
   - company: `sales_accounts`. contact: `contacts`; `companyId` is the entry of `sales_accounts` with `is_primary`. A
     write of it keeps the other links. Those are not read until many to many links exist (roadmap).
   - lead: not declared. The reference has no lead endpoint; leads are contacts with a lifecycle stage.
