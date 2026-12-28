@@ -29,6 +29,7 @@ const contact = (n: number, more: JsonObject = {}): JsonObject => ({
   address: null,
   custom_field: {},
   sales_accounts: [],
+  phone_numbers: [],
   updated_at: at(n),
   ...more,
 });

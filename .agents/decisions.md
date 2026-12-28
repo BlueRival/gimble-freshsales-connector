@@ -22,7 +22,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     write of it keeps the other links. Those are not read until many to many links exist (roadmap).
   - company `domain`: read from `website` and written to it by core's `domainToWebsite`. There is no field for a
     description.
-  - lead: not declared. The reference has no lead endpoint; leads are contacts with a lifecycle stage.
+  - lead: not declared. The reference has no lead endpoint; a lead is a contact in the stage Lead, where every new contact
+    starts. Gimble does not fake leads from contacts with a status.
   - deal: `deals`. `amount` and `currency_id` (code from the currencies selector, cached per tenant); `closeDate` is
     `expected_close`; `companyId` is `sales_account_id`. `contactIds` is written as the difference against the current
     list (`contacts_added_list`, `contacts_removed_list`), so an update that changes it reads first. How contacts are
@@ -126,8 +127,13 @@ this Email to submit the form.`, also when the contact has a phone number and al
   - `completed_date` of a task is the moment it was completed. A later change keeps it, and reopening the task empties it.
   - The filtered search finds a contact by `mobile_number`, `work_number` or `phone_numbers`. Freshsales keeps a number as
     its digits, with a plus sign when it was given with one, and finds it only in that form, so the search asks for both.
-    Two rules must both match. The search by phone asks for the mobile and then the work number, the two that `phones`
-    holds. The text search did not find numbers. An unknown attribute finds every contact, so the hits are checked.
+    Two rules must both match. The search by phone asks for the mobile, the work and then the other numbers. The text
+    search did not find numbers. An unknown attribute finds every contact, so the hits are checked.
+  - The other numbers of a contact are the group `phone_numbers`: `{ id, value, label }`. A get, a list and the lookup give
+    it with `include=phone_numbers`; the filtered search never does. A write replaces the group, and a member sent with
+    its `id` is kept. A number that comes twice is kept once. A label the account does not have is added to the choices
+    of the field in its settings. An account starts with Personal, Home and Other, so a new number is sent as Home or
+    Other, one that is there keeps its label, and any other kind is refused.
   - Calls: the reference shows only `POST phone_calls`. `GET` and `PUT phone_calls/{id}` answer too, `DELETE` and every list
     are 404. `conversation_time` and `call_duration` (seconds) are taken. The record goes in `targetable: { id }` with
     `targetable_type`; `targetable_id` is ignored, and the call then belongs to no record. A call without `call_direction`

@@ -12,7 +12,8 @@ import { normalizeEmail, type Outcome } from '@gimble/server/connector';
 import { z } from 'zod';
 import { Id, type Row } from '../vendor/record.js';
 import type { UnifiedFields } from './fields.js';
-import { addressesOf, addressesSent, addressUnified, phonesOf, phonesSent } from './points.js';
+import { contactPhonesOf, contactPhonesSent } from './contact-phones.js';
+import { addressesOf, addressesSent, addressUnified } from './points.js';
 import {
   baseOf,
   clearedSent,
@@ -29,8 +30,6 @@ import {
   type View,
 } from './record.js';
 
-const phones = { work: 'work_number', mobile: 'mobile_number' } as const;
-
 export const contactUnified: UnifiedFields = {
   id: 'id',
   created_at: 'createdAt',
@@ -46,6 +45,7 @@ export const contactUnified: UnifiedFields = {
   emails: 'emails',
   work_number: 'phones',
   mobile_number: 'phones',
+  phone_numbers: 'phones',
   ...addressUnified,
 };
 
@@ -93,7 +93,7 @@ export function contactOf(record: Row, view: View): Contact {
     ...entry('companyId', company),
     ...entry('ownerId', linkedId(record, 'owner_id')),
     emails: emailsOf(record),
-    phones: phonesOf(record, phones),
+    phones: contactPhonesOf(record),
     addresses: addressesOf(record, 'mailing'),
     status: 'active',
   });
@@ -144,7 +144,7 @@ export function contactSent(changes: ContactUpdate, view: View, { clear, current
     idPart('ownerId', 'owner_id', changes.ownerId),
     companySent(changes.companyId, current),
     emailsSent(changes.emails, current),
-    phonesSent(changes.phones, phones),
+    contactPhonesSent(changes.phones, current),
     addressesSent(changes.addresses),
     customSent(changes.customFields, view),
   ]);

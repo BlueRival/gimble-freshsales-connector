@@ -22,6 +22,11 @@
         "number": "+1 555 0102",
         "kind": "mobile",
         "primary": false
+      },
+      {
+        "number": "+1 555 0103",
+        "kind": "home",
+        "primary": false
       }
     ],
     "addresses": [
@@ -80,7 +85,13 @@
         "custom_field": {
           "cf_segment": "Retail",
           "cf_seats": 25
-        }
+        },
+        "phone_numbers": [
+          {
+            "value": "+1 555 0103",
+            "label": "Home"
+          }
+        ]
       }
     }
   },
@@ -134,7 +145,15 @@
           },
           "created_at": "2026-01-05T11:00:00+01:00",
           "updated_at": "2026-02-10T13:30:00+01:00",
-          "is_deleted": false
+          "is_deleted": false,
+          "phone_numbers": [
+            {
+              "id": 95,
+              "value": "+1 555 0103",
+              "label": "Home",
+              "_destroy": false
+            }
+          ]
         }
       }
     }
