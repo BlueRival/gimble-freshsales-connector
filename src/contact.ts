@@ -6,6 +6,7 @@ import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
 import { common, kept, readOnly, readWrite, required, unreadable } from './features.js';
 import { contactOf, contactSent } from './map/contact.js';
 import { byView } from './pages.js';
+import { byPhone } from './phone-search.js';
 import { recordHandlers } from './records.js';
 import { searchOf } from './search.js';
 
@@ -20,15 +21,18 @@ const { found, ...handlers } = recordHandlers<Contact, ContactUpdate>({
   needsCurrent: ({ companyId, emails }) => companyId !== undefined || emails !== undefined,
 });
 
+const lookup = searchOf({ ...names, searchFields: ['email', 'name'], found });
+const phoneSearch = byPhone(found);
+
 export const contacts = {
   ...handlers,
-  search: searchOf({ ...names, searchFields: ['email', 'name'], found }),
+  search: (ctx, query) => (query.field === 'phone' ? phoneSearch(ctx, query) : lookup(ctx, query)),
 } satisfies ObjectHandler<Contact, ContactCreate, ContactUpdate>;
 
 export const contactFeatures: FeatureOf<'contact'> = {
   ...common,
   deletion: 'recoverable',
-  searchFields: ['email', 'name'],
+  searchFields: ['email', 'phone', 'name'],
   searchConsistency: 'eventual',
   customFields: true,
   fields: {

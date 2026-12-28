@@ -205,7 +205,7 @@ describe('a contact', () => {
     const got = await contacts.search(ctx, { field: 'email', value: 'ADA@example.test' });
     expect(got).toMatchObject({ ok: true, value: { items: [{ id: '1' }] } });
     expect(sent[0]?.query).toEqual({ q: 'ADA@example.test', f: 'email', entities: 'contact' });
-    expect(codeOf(await contacts.search(ctx, { field: 'phone', value: '1' }))).toBe('unsupported');
+    expect(codeOf(await contacts.search(ctx, { field: 'domain', value: '1' }))).toBe('unsupported');
   });
 });
 

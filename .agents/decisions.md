@@ -122,3 +122,7 @@ this Email to submit the form.`, also when the contact has a phone number and al
   - `closed_date` of a deal is a date a user can change. `stage_updated_time` is the moment the deal came to its stage, and
     no other change moves it, so `closedAt` of a closed deal is that moment. It is in lists too.
   - `completed_date` of a task is the moment it was completed. A later change keeps it, and reopening the task empties it.
+  - The filtered search finds a contact by `mobile_number`, `work_number` or `phone_numbers`. Freshsales keeps a number as
+    its digits, with a plus sign when it was given with one, and finds it only in that form, so the search asks for both.
+    Two rules must both match. The search by phone asks for the mobile and then the work number, the two that `phones`
+    holds. The text search did not find numbers. An unknown attribute finds every contact, so the hits are checked.
