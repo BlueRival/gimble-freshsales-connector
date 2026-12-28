@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.12 - 2026-12-28
+
+- Closed deals and completed tasks say when that happened.
+
 ## 0.0.11 - 2026-12-28
 
 - Users can be read one by one and searched by email and name. They give their email address and whether they are still active.

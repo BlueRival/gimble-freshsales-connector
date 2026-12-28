@@ -118,3 +118,7 @@ this Email to submit the form.`, also when the contact has a phone number and al
     for the new contact, which had a job title, nor for an update of its last name.
   - A workflow for new records runs once its empty first condition is removed.
   - "is changed" is offered for text, number, checkbox, choice, date, lookup and tags fields.
+- Seen in an account on 2026-12-28:
+  - `closed_date` of a deal is a date a user can change. `stage_updated_time` is the moment the deal came to its stage, and
+    no other change moves it, so `closedAt` of a closed deal is that moment. It is in lists too.
+  - `completed_date` of a task is the moment it was completed. A later change keeps it, and reopening the task empties it.

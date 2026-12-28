@@ -1,5 +1,6 @@
 // How deals become unified deals and back, written from these sections of https://developers.freshworks.com/crm/api/:
 // #deals (the fields; amount and an account are mandatory; expected_close and closed_date are dates)
+// Seen in an account on 2026-12-28: stage_updated_time is the moment the deal came to its stage; other changes keep it.
 // #create_deal (contacts_added_list) and #update_a_deal (contacts_removed_list)
 import {
   CurrencyCode,
@@ -33,7 +34,7 @@ import {
   wholePart,
 } from './record.js';
 import { outcomeOf } from './stage.js';
-import { dateOf } from './time.js';
+import { dateOf, instantOf } from './time.js';
 
 export const dealUnified: UnifiedFields = {
   id: 'id',
@@ -104,14 +105,15 @@ function stageOf(record: Row, { definitions }: View) {
 export function dealOf(record: Row, view: View): Deal | undefined {
   const stage = stageOf(record, view);
   if (stage === undefined) return undefined;
-  const closed = stage.outcome === 'open' ? 'expected_close' : 'closed_date';
+  const isOpen = stage.outcome === 'open';
   return Deal.parse({
     ...baseOf(record, view),
     name: text(record, 'name') ?? record.id,
     ...entry('amount', amountOf(record, view)),
     ...stage,
     ...entry('probability', decimalAt(record, 'probability')),
-    ...entry('closeDate', dateOf(text(record, closed))),
+    ...entry('closeDate', dateOf(text(record, isOpen ? 'expected_close' : 'closed_date'))),
+    ...entry('closedAt', isOpen ? undefined : instantOf(text(record, 'stage_updated_time'))),
     ...entry('lostReason', linkedId(record, 'deal_reason_id')),
     ...entry('companyId', linkedId(record, 'sales_account_id')),
     contactIds: Id.array().safeParse(record['contact_ids']).data ?? [],

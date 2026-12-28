@@ -3,7 +3,7 @@
 // #list_all_task (the filters: open, due today, due tomorrow, overdue and completed)
 import type { Task, TaskCreate, TaskUpdate } from '@gimble/server';
 import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
-import { common, kept, maxLinks, readWrite, required, unreadable } from './features.js';
+import { common, kept, maxLinks, readOnly, readWrite, required, unreadable } from './features.js';
 import { taskOf, taskSent } from './map/task.js';
 import { byFilter } from './pages.js';
 import { recordHandlers } from './records.js';
@@ -36,7 +36,7 @@ export const taskFeatures: FeatureOf<'task'> = {
     ownerId: required,
     due: required,
     done: kept,
-    completedAt: unreadable,
+    completedAt: readOnly,
     priority: unreadable,
     taskStatus: unreadable,
     links: required,
