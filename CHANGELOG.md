@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.13 - 2026-12-28
+
+- Contacts can be searched by their work or mobile number.
+
 ## 0.0.12 - 2026-12-28
 
 - Closed deals and completed tasks say when that happened.
