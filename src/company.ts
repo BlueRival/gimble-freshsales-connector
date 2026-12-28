@@ -32,7 +32,8 @@ export const companyFeatures: FeatureOf<'company'> = {
   customFields: true,
   fields: {
     name: required,
-    domain: unreadable,
+    // Freshsales has no field for the domain. It is read from the website and written to it.
+    domain: { ...readWrite, writtenThrough: 'website' },
     website: readWrite,
     industry: readWrite,
     description: unreadable,

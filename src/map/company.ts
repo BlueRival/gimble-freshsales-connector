@@ -2,7 +2,7 @@
 // https://developers.freshworks.com/crm/api/:
 // #accounts (the fields; number_of_employees is a band such as 11 to 50, so it is no count)
 import { Company, type CompanyUpdate, type JsonObject } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { domainToWebsite, normalizeDomain, type Outcome } from '@gimble/server/connector';
 import type { Row } from '../vendor/record.js';
 import type { UnifiedFields } from './fields.js';
 import { addressesOf, addressesSent, addressUnified, phonesOf, phonesSent } from './points.js';
@@ -45,10 +45,12 @@ function revenueOf(record: Row, { settings }: View) {
 }
 
 export function companyOf(record: Row, view: View): Company {
+  const website = text(record, 'website');
   return Company.parse({
     ...baseOf(record, view),
     name: text(record, 'name') ?? record.id,
-    ...entry('website', text(record, 'website')),
+    ...entry('website', website),
+    ...entry('domain', website === undefined ? undefined : normalizeDomain(website) || undefined),
     ...entry('industry', linkedId(record, 'industry_type_id')),
     ...entry('annualRevenue', revenueOf(record, view)),
     ...entry('parentCompanyId', linkedId(record, 'parent_sales_account_id')),
@@ -69,7 +71,10 @@ function revenueSent(revenue: CompanyUpdate['annualRevenue'], { settings }: View
   return wholePart('annualRevenue', 'annual_revenue', revenue.amount);
 }
 
-export function companySent(changes: CompanyUpdate, view: View, { clear }: Edit): Outcome<JsonObject> {
+export function companySent(given: CompanyUpdate, view: View, edit: Edit): Outcome<JsonObject> {
+  const written = domainToWebsite({ changes: given, clear: edit.clear });
+  if (!written.ok) return written;
+  const { changes, clear } = written.value;
   return joinParts([
     clearedSent(companyUnified, clear),
     { ok: true, value: { ...entry('name', changes.name), ...entry('website', changes.website) } },
