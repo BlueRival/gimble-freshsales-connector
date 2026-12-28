@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.15 - 2026-12-28
+
+- Companies have a domain, read from their website and written to it.
+
 ## 0.0.14 - 2026-12-28
 
 - Calls can be logged, read by their id and changed.
