@@ -1,0 +1,75 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#phone_calls",
+  "operation": "create",
+  "input": {
+    "at": "2026-02-03T08:00:00.000Z",
+    "direction": "inbound",
+    "durationSeconds": 125,
+    "outcome": "901",
+    "ownerId": "1",
+    "body": "Asked for a quote",
+    "links": [
+      {
+        "objectType": "contact",
+        "id": "20"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example.myfreshworks.com/crm/sales/api/phone_calls",
+    "body": {
+      "phone_call": {
+        "conversation_time": "2026-02-03T08:00:00Z",
+        "call_direction": true,
+        "call_duration": 125,
+        "note": {
+          "description": "Asked for a quote"
+        },
+        "targetable_type": "Contact",
+        "targetable": {
+          "id": 20
+        },
+        "outcome_id": 901,
+        "user_id": 1
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "notes": [
+          {
+            "id": 71,
+            "description": "Asked for a quote"
+          }
+        ],
+        "user": [
+          {
+            "id": 1,
+            "display_name": "Ada Example"
+          }
+        ],
+        "phone_calls": [
+          {
+            "id": 70,
+            "call_duration": 125,
+            "call_direction": true,
+            "conversation_time": "2026-02-03T08:00:00Z",
+            "outcome_id": 901,
+            "targetable": {
+              "type": "contact",
+              "id": 20
+            },
+            "note_id": 71,
+            "user_id": 1
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

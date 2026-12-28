@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.14 - 2026-12-28
+
+- Calls can be logged, read by their id and changed.
+
 ## 0.0.13 - 2026-12-28
 
 - Contacts can be searched by their work or mobile number.
