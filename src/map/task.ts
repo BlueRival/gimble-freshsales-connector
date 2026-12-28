@@ -1,5 +1,6 @@
 // How tasks become unified tasks and back, written from these sections of https://developers.freshworks.com/crm/api/:
 // #tasks (the fields; status 0 is open and 1 is completed)
+// Seen in an account on 2026-12-28: completed_date is the moment the task was completed, and null for an open one.
 import { type JsonObject, type JsonValue, Task, type TaskUpdate } from '@gimble/server';
 import type { Outcome } from '@gimble/server/connector';
 import type { Row } from '../vendor/record.js';
@@ -26,13 +27,15 @@ const completed: ReadonlySet<JsonValue | undefined> = new Set([1, true]);
 
 export function taskOf(record: Row, view: View): Task {
   const at = instantOf(text(record, 'due_date'));
+  const done = completed.has(valueAt(record, 'status'));
   return Task.parse({
     ...baseOf(record, view),
     ...entry('subject', text(record, 'title')),
     ...entry('body', text(record, 'description')),
     ...entry('ownerId', linkedId(record, 'owner_id')),
     ...entry('due', at === undefined ? undefined : { kind: 'instant', at }),
-    done: completed.has(valueAt(record, 'status')),
+    done,
+    ...entry('completedAt', done ? instantOf(text(record, 'completed_date')) : undefined),
     links: linksOf(record),
   });
 }

@@ -255,6 +255,13 @@ describe('a deal', () => {
     });
   });
 
+  it('was closed when it came to its stage, and an open one was not closed', async () => {
+    const stage_updated_time = '2026-02-01T09:30:00Z';
+    const won = await read({ deal_stage_id: 2, closed_date: '2026-02-01', stage_updated_time });
+    expect(won).toMatchObject({ value: { closeDate: '2026-02-01', closedAt: '2026-02-01T09:30:00.000Z' } });
+    expect(await read({ stage_updated_time })).not.toHaveProperty('value.closedAt');
+  });
+
   it('is not guessed to be won or lost when its closed stage says neither', async () => {
     expect(codeOf(await read({ deal_stage_id: 4, closed_date: '2026-02-01' }))).toBe('response_invalid');
   });

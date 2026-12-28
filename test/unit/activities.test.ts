@@ -83,6 +83,14 @@ describe('tasks', () => {
     ...more,
   });
 
+  it.each([
+    [{ status: 1, completed_date: '2026-02-04T10:00:00+01:00' }, '2026-02-04T09:00:00.000Z'],
+    [{ status: 0, completed_date: null }, undefined],
+  ])('say when they were completed: %o', async (more, completedAt) => {
+    const got = await tasks.get(run([{ task: task(1, more) }]).ctx, id(1), {});
+    expect(got.ok && got.value.completedAt).toBe(completedAt);
+  });
+
   it('list the open ones, then the completed ones', async () => {
     const { ctx, sent } = run([
       { tasks: [task(1)], meta: { total: 1 } },

@@ -95,6 +95,7 @@ account. The Pro plan allows 2,000 in an hour and the Enterprise plan 5,000; pas
 - Leads: none. In Freshsales, a lead is a contact in an early lifecycle stage.
 - Deals: list, get, create, update, delete, and search by exact name. An amount and a company are required. A close date
   cannot be cleared, and neither can a probability. A probability is a whole number, and so is the revenue of a company.
+  A closed deal says when it came to its stage. Moving it from Won to Lost gives it a new time.
 - Pipelines: list and get, read only.
 - Tasks: list, get, create, update and delete. A subject, a due time, an owner and one link are required.
 - Meetings (appointments): the same operations. The owner is the user who made the meeting and cannot be set. Attendees
