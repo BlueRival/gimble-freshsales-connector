@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.11 - 2026-12-28
+
+- Users can be read one by one and searched by email and name. They give their email address and whether they are still active.
+
 ## 0.0.10 - 2026-12-27
 
 - Fix: the steps for a watch match the words and fields of Freshsales' page.
