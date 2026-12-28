@@ -85,7 +85,7 @@ account. The Pro plan allows 2,000 in an hour and the Enterprise plan 5,000; pas
 
 ## Objects
 
-- Users: list only, with their names. A user the API does not list cannot be read.
+- Users: list, get, and search by email and name. They cannot be changed.
 - Companies (accounts): list, get, create, update, delete, and search by exact name.
   - The industry is the id of a choice, whose name is in the field definitions.
   - The number of employees is a range in Freshsales, so it is in `customFields` and not in `employeeCount`.

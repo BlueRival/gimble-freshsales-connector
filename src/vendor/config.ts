@@ -7,7 +7,15 @@ import { z } from 'zod';
 import { Id } from './record.js';
 
 export const Owners = z.looseObject({
-  users: z.array(z.looseObject({ id: Id, display_name: z.string().nullish(), name: z.string().nullish() })),
+  users: z.array(
+    z.looseObject({
+      id: Id,
+      display_name: z.string().nullish(),
+      name: z.string().nullish(),
+      email: z.string().nullish(),
+      is_active: z.boolean().nullish(),
+    }),
+  ),
 });
 export type Owner = z.infer<typeof Owners>['users'][number];
 
