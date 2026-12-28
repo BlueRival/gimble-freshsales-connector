@@ -87,9 +87,12 @@ account. The Pro plan allows 2,000 in an hour and the Enterprise plan 5,000; pas
 
 - Users: list, get, and search by email and name. They cannot be changed.
 - Companies (accounts): list, get, create, update, delete, and search by exact name.
+  - The domain is that of the website. A domain that is written becomes the website, since Freshsales has one field for
+    both.
   - The industry is the id of a choice, whose name is in the field definitions.
   - The number of employees is a range in Freshsales, so it is in `customFields` and not in `employeeCount`.
-- Contacts: the same operations, with search by exact email, name, or work or mobile number. An email address is required, and the last one
+- Contacts: the same operations, with search by exact email, name, or work or mobile number. An email address
+  is required, and the last one
   cannot be removed. A contact has one work and
   one mobile number, and one address. Its company is its primary account; its other accounts are kept and not read.
 - Leads: none. In Freshsales, a lead is a contact in an early lifecycle stage.

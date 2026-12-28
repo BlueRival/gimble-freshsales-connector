@@ -210,6 +210,24 @@ describe('a contact', () => {
 });
 
 describe('a company', () => {
+  it.each([
+    ['https://www.example.test/shop', 'example.test'],
+    ['www.example.test', 'example.test'],
+    [null, undefined],
+  ])('has the domain of its website: %s', async (website, domain) => {
+    const got = await companies.get(run([{ sales_account: account(1, { website }) }], cacheOf()).ctx, id(1), {});
+    expect(got.ok && got.value.domain).toBe(domain);
+  });
+
+  it('keeps a domain as its website, and refuses two that differ', async () => {
+    const { ctx, sent } = run([{ sales_account: account(1) }, { sales_account: account(1) }], cacheOf());
+    await companies.create(ctx, CompanyCreate.parse({ name: 'Example Co', domain: 'example.test' }));
+    expect(bodyOf(sent[0])).toEqual({ sales_account: { name: 'Example Co', website: 'example.test' } });
+    const changes = CompanyUpdate.parse({ domain: 'example.test', website: 'https://other.test' });
+    expect(pathOf(await companies.update(ctx, id(1), { changes, options: {} }))).toBe('domain');
+    expect(sent).toHaveLength(2);
+  });
+
   it('refuses a revenue in another currency than the one of the account', async () => {
     const { ctx } = run([], cacheOf());
     const annualRevenue = { amount: '5', currency: 'EUR' };

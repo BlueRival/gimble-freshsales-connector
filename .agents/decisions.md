@@ -20,6 +20,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     and a name). A user that is not active is `archived`.
   - company: `sales_accounts`. contact: `contacts`; `companyId` is the entry of `sales_accounts` with `is_primary`. A
     write of it keeps the other links. Those are not read until many to many links exist (roadmap).
+  - company `domain`: read from `website` and written to it by core's `domainToWebsite`. There is no field for a
+    description.
   - lead: not declared. The reference has no lead endpoint; leads are contacts with a lifecycle stage.
   - deal: `deals`. `amount` and `currency_id` (code from the currencies selector, cached per tenant); `closeDate` is
     `expected_close`; `companyId` is `sales_account_id`. `contactIds` is written as the difference against the current
@@ -44,7 +46,7 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
 - Deletes: `delete` is declared, `recoverable` for contacts, companies and deals (inferred: the hard delete is a call
   of its own) and `permanent` for the others. `list_deleted` is not declared: the vendor has no deleted-records list.
 - Search: the lookup endpoint, exact match on one field: contacts by email and name, companies and deals by name.
-  Phone and website search are not declared (the lookup does not take them). `searchConsistency: eventual` (a guess:
+  Contacts by phone go through the filtered search. Website search is not declared (the lookup does not take it). `searchConsistency: eventual` (a guess:
   the docs do not say).
 - Concurrency: `optimisticConcurrency: false`. Clearing a field sends `null`, and `false` for a custom checkbox.
 - Custom fields: `settings/<entity>/fields`, with the exact type and `lookup_type` from
