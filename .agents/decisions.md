@@ -32,8 +32,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   - task: `tasks`. The list endpoint needs one filter, so `list` runs the open and the completed filter in turn. A
     task's due is an instant. meeting: `appointments`, the same way; attendees are contacts or users and
     `create_only`, since an update adds to them; `ownerId` is `creater_id`, read only. Each links to one contact,
-    company or deal. note: `notes`, `create`, `update` and `delete` only (the reference has no read). call: not
-    declared (calls can be logged but not read). email: not declared.
+    company or deal. note: `notes`, `create`, `update` and `delete` only (the reference has no read). call:
+    `phone_calls`, `create`, `get` and `update` only. email: not declared.
 - Sync: there is no list without a view and no modified-since filter. `list` uses the view whose name starts with All,
   or for deals the view Recent Deals, which the vendor names for it (unsettled). With `modifiedSince` it sorts by
   `updated_at` descending and stops at the first older record; without, by `created_at` ascending. Tasks and
@@ -126,3 +126,9 @@ this Email to submit the form.`, also when the contact has a phone number and al
     its digits, with a plus sign when it was given with one, and finds it only in that form, so the search asks for both.
     Two rules must both match. The search by phone asks for the mobile and then the work number, the two that `phones`
     holds. The text search did not find numbers. An unknown attribute finds every contact, so the hits are checked.
+  - Calls: the reference shows only `POST phone_calls`. `GET` and `PUT phone_calls/{id}` answer too, `DELETE` and every list
+    are 404. `conversation_time` and `call_duration` (seconds) are taken. The record goes in `targetable: { id }` with
+    `targetable_type`; `targetable_id` is ignored, and the call then belongs to no record. A call without `call_direction`
+    is an outgoing one, so `direction` is required. `null` keeps the old duration and outcome. An outcome the account does
+    not have is dropped without an error, so the connector checks it. The text is a note beside the call; an empty
+    description removes the note.

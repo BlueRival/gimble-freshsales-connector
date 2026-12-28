@@ -101,6 +101,8 @@ account. The Pro plan allows 2,000 in an hour and the Enterprise plan 5,000; pas
 - Meetings (appointments): the same operations. The owner is the user who made the meeting and cannot be set. Attendees
   are contacts or users, and are set when the meeting is created. Freshsales adds the user who makes it to them,
   and the connector does so for a meeting without attendees.
+- Calls: create, get and update. Freshsales cannot list or delete them, and Freshsales' reference describes only their
+  creation. The text of a call is its note. The outcomes are those the account has for phone calls.
 - Freshsales lists tasks and meetings for the user of the API key only: the tasks this user owns and the meetings this
   user attends. The others are read by their id. Use the API key of a user who is part of the work you sync.
 - Notes: create, update and delete. The API cannot read a note, so its link is not returned.

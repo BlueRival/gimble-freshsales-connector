@@ -1,0 +1,77 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#admin_configuration",
+  "request": {
+    "method": "GET",
+    "url": "https://example.myfreshworks.com/crm/sales/api/selector/sales_activity_types"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "sales_activity_types": [
+          {
+            "id": 90,
+            "name": "Task",
+            "internal_name": "task"
+          },
+          {
+            "id": 91,
+            "name": "Phone",
+            "internal_name": "phone"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "sales_activity_outcomes": [
+          {
+            "id": 901,
+            "name": "Interested",
+            "sales_activity_type_id": 91,
+            "position": 1
+          },
+          {
+            "id": 902,
+            "name": "No response",
+            "sales_activity_type_id": 91,
+            "position": 2
+          },
+          {
+            "id": 903,
+            "name": "Interested",
+            "sales_activity_type_id": 90,
+            "position": 1
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "call",
+      "key": "outcome_id",
+      "label": "Outcome",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "901",
+          "label": "Interested",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "902",
+          "label": "No response",
+          "active": true,
+          "order": 1
+        }
+      ],
+      "unifiedField": "outcome"
+    }
+  ]
+}

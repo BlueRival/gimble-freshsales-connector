@@ -1,0 +1,75 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#phone_calls",
+  "operation": "update",
+  "input": {
+    "id": "70",
+    "changes": {
+      "at": "2026-02-04T08:00:00.000Z",
+      "direction": "outbound",
+      "durationSeconds": 60,
+      "outcome": "902",
+      "links": [
+        {
+          "objectType": "deal",
+          "id": "30"
+        }
+      ]
+    },
+    "options": {
+      "clear": [
+        "body"
+      ]
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "url": "https://example.myfreshworks.com/crm/sales/api/phone_calls/70",
+    "body": {
+      "phone_call": {
+        "conversation_time": "2026-02-04T08:00:00Z",
+        "call_direction": false,
+        "call_duration": 60,
+        "note": {
+          "description": ""
+        },
+        "targetable_type": "Deal",
+        "targetable": {
+          "id": 30
+        },
+        "outcome_id": 902
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "notes": [],
+        "user": [
+          {
+            "id": 1,
+            "display_name": "Ada Example"
+          }
+        ],
+        "phone_calls": [
+          {
+            "id": 70,
+            "call_duration": 60,
+            "call_direction": false,
+            "conversation_time": "2026-02-04T08:00:00Z",
+            "outcome_id": 902,
+            "targetable": {
+              "type": "deal",
+              "id": 30
+            },
+            "note_id": 71,
+            "user_id": 1
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

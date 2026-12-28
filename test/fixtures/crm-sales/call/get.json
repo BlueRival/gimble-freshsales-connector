@@ -1,0 +1,45 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#phone_calls",
+  "operation": "get",
+  "input": {
+    "id": "70"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example.myfreshworks.com/crm/sales/api/phone_calls/70"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "notes": [
+          {
+            "id": 71,
+            "description": "Asked for a quote"
+          }
+        ],
+        "user": [
+          {
+            "id": 1,
+            "display_name": "Ada Example"
+          }
+        ],
+        "call": {
+          "id": 70,
+          "call_duration": 125,
+          "call_direction": true,
+          "conversation_time": "2026-02-03T08:00:00Z",
+          "outcome_id": 901,
+          "targetable": {
+            "type": "contact",
+            "id": 20
+          },
+          "note_id": 71
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

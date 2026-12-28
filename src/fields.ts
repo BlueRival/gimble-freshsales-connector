@@ -2,16 +2,18 @@
 // https://developers.freshworks.com/crm/api/:
 // #list_all_contact_fields, #list_all_account_fields and #list_all_deal_fields
 // #list_all_fields_in_custom_modules (settings/:entity_type/forms, for the exact type and the target of a lookup)
-// #admin_configuration (selector/currencies: an id and the currency code)
+// #admin_configuration (selector/currencies: an id and the currency code; the outcomes of each type of activity)
 // No address names the main currency of an account, so it is known only when the account has one currency.
 import type { FieldDefinition, Page } from '@gimble/server';
 import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSettings } from '@gimble/server/connector';
+import { callUnified } from './map/call.js';
 import { companyUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';
 import { dealUnified } from './map/deal.js';
 import { definitionOf, withExactTypes } from './map/fields.js';
 import { answerOf, request } from './request.js';
 import { readStages } from './stages.js';
+import { ActivityOutcomes, ActivityTypes } from './vendor/call.js';
 import { Currencies, type Currency, Forms, type VendorField, VendorFields } from './vendor/config.js';
 
 const sources = {
@@ -85,9 +87,25 @@ async function fieldsOf(ctx: FieldsContext, objectType: keyof typeof sources): P
   return { ok: true, value: { items: every.value.map((field) => definitionOf(objectType, field, unified)) } };
 }
 
+/** The outcomes an account has for calls, as the one field of a call. */
+async function callFields(ctx: FieldsContext): Promise<Outcome<Page<FieldDefinition>>> {
+  const types = await answerOf(ctx, request(ctx, 'fields.call', 'selector/sales_activity_types'), ActivityTypes);
+  if (!types.ok) return types;
+  const phone = types.value.sales_activity_types.find(({ internal_name: name }) => name === 'phone')?.id;
+  const sent = request(ctx, 'fields.call', 'selector/sales_activity_outcomes');
+  const outcomes = await answerOf(ctx, sent, ActivityOutcomes);
+  if (!outcomes.ok) return outcomes;
+  const choices = outcomes.value.sales_activity_outcomes
+    .filter(({ sales_activity_type_id: type }) => phone !== undefined && type === phone)
+    .map(({ id, name }) => ({ id, value: name }));
+  const field: VendorField = { name: 'outcome_id', label: 'Outcome', type: 'dropdown', default: true, choices };
+  return { ok: true, value: { items: [definitionOf('call', field, callUnified)] } };
+}
+
 export const fields = {
   list: async (ctx, objectType) => {
     if (hasSource(objectType)) return fieldsOf(ctx, objectType);
+    if (objectType === 'call') return callFields(ctx);
     if (without.has(objectType)) return { ok: true, value: { items: [] } };
     return fail('unsupported', `This connection has no fields for ${objectType}.`);
   },
