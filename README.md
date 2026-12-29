@@ -25,7 +25,7 @@ There is no app to register. Each account is linked with the API key of one of i
 ### 1. Install
 
 ```sh
-npm install @gimble/server @gimble/freshsales
+npm install @gimble/core @gimble/freshsales
 ```
 
 ### 2. Find the API key and the bundle alias
@@ -47,14 +47,14 @@ No option is required, so `{}` is enough.
 
 ### 4. Link an account
 
-The code of a link is the same for every CRM. The [functions of `@gimble/server`](https://github.com/BlueRival/gimble#functions)
+The code of a link is the same for every CRM. The [functions of `@gimble/core`](https://github.com/BlueRival/gimble#functions)
 say what `setup`, `connection` and `update` are. [`createApp`](https://github.com/BlueRival/gimble#createapp) does these
 steps for you; its return address is `<publicUrl>/callback`.
 
 Setup shows a form with two fields:
 
 ```js
-import { connect, continueSetup, startSetup } from '@gimble/server';
+import { connect, continueSetup, startSetup } from '@gimble/core';
 import { freshsales } from '@gimble/freshsales';
 
 const options = {};

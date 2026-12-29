@@ -11,7 +11,7 @@ import {
   CustomFieldValue as Value,
   type FieldDefinition,
   type JsonValue,
-} from '@gimble/server';
+} from '@gimble/core';
 import { z } from 'zod';
 import { numeric } from '../vendor/record.js';
 import { dateOf, instantOf, timeSent } from './time.js';

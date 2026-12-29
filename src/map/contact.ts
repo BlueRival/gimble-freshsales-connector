@@ -7,8 +7,8 @@
 // removed goes with _destroy, as for the members of a team. Seen in an account on 2026-12-27: several addresses change
 // that way in one write; a label is taken in any case and answered with a capital letter; a contact without an address
 // is refused.
-import { Contact, type ContactUpdate, EmailAddress, type JsonObject, type JsonValue } from '@gimble/server';
-import { normalizeEmail, type Outcome } from '@gimble/server/connector';
+import { Contact, type ContactUpdate, EmailAddress, type JsonObject, type JsonValue } from '@gimble/core';
+import { normalizeEmail, type Outcome } from '@gimble/core/connector';
 import { z } from 'zod';
 import { Id, type Row } from '../vendor/record.js';
 import type { UnifiedFields } from './fields.js';

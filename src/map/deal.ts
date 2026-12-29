@@ -9,8 +9,8 @@ import {
   type FieldDefinition,
   type JsonObject,
   type JsonValue,
-} from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+} from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import { VendorStages } from '../vendor/config.js';
 import { type Body, Id, type Row } from '../vendor/record.js';
 import type { UnifiedFields } from './fields.js';

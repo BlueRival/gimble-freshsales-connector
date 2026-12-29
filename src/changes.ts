@@ -6,8 +6,8 @@
 // 50000002418-how-to-use-workflows-with-webhooks- (request type, callback URL, custom header "Name: value", encoding,
 // advanced content, the placeholders of the ids)
 // The words of the steps are those of the page in an account, as seen on 2026-12-27.
-import type { ObjectType, WatchStep } from '@gimble/server';
-import { fail, parseJson, sameSecret, type StartInput, type WatchChanges } from '@gimble/server/connector';
+import type { ObjectType, WatchStep } from '@gimble/core';
+import { fail, parseJson, sameSecret, type StartInput, type WatchChanges } from '@gimble/core/connector';
 import { z } from 'zod';
 
 const header = 'X-Gimble-Secret';

@@ -3,8 +3,8 @@
 // #phone_calls (call_direction is true for an incoming call; targetable_type, outcome_id, a note with a description)
 // Seen in an account on 2026-12-28: conversation_time is when the call was, and call_duration its seconds; the record
 // goes in targetable, since targetable_id is ignored; a note with an empty description is removed.
-import { Call, type CallUpdate, type FieldDefinition, type JsonObject, type JsonValue } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { Call, type CallUpdate, type FieldDefinition, type JsonObject, type JsonValue } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { CallAnswer } from '../vendor/call.js';
 import type { Row } from '../vendor/record.js';
 import { linksOf, linksSent } from './activity.js';

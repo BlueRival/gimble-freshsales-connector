@@ -1,4 +1,4 @@
-import { CallCreate, CallUpdate, type JsonObject, RemoteId } from '@gimble/server';
+import { CallCreate, CallUpdate, type JsonObject, RemoteId } from '@gimble/core';
 import { describe, expect, it } from 'vitest';
 import { calls } from '../../src/call.js';
 import { fields } from '../../src/fields.js';

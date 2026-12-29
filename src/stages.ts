@@ -2,7 +2,7 @@
 // https://developers.freshworks.com/crm/api/:
 // #admin_configuration (selector/deal_pipelines; selector/deal_stages gives those of the default pipeline, each with
 // deal_pipeline_id; selector/deal_pipelines/{id}/deal_stages gives those of one pipeline)
-import type { FieldsContext, Outcome } from '@gimble/server/connector';
+import type { FieldsContext, Outcome } from '@gimble/core/connector';
 import { answerOf, request } from './request.js';
 import { type VendorPipeline, VendorPipelines, type VendorStage, VendorStages } from './vendor/config.js';
 

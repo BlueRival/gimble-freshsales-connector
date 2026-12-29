@@ -2,7 +2,7 @@
 // https://developers.freshworks.com/crm/api/:
 // #tasks and #notes (targetable_type: Contact, SalesAccount or Deal; one record; read as targetable, with a type
 // such as contact)
-import type { RecordRef } from '@gimble/server';
+import type { RecordRef } from '@gimble/core';
 import { z } from 'zod';
 import { Id, type Row } from '../vendor/record.js';
 import { idPart, invalid, joinParts, type Part, valueAt } from './record.js';

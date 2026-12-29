@@ -3,8 +3,8 @@
 // #list_all_appointment (the filters open, for those to come, and complete)
 // #update_an_appointment (its sample sends two attendees and gets three back, so an update adds to them and removes
 // none: attendees are set on create only)
-import type { Meeting, MeetingCreate, MeetingUpdate } from '@gimble/server';
-import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
+import type { Meeting, MeetingCreate, MeetingUpdate } from '@gimble/core';
+import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
 import { common, createOnly, kept, maxLinks, readOnly, readWrite, required, unreadable } from './features.js';
 import { changesTimes, makerSent, meetingJoined, meetingOf, meetingSent } from './map/meeting.js';
 import { byFilter } from './pages.js';

@@ -2,7 +2,7 @@
 // https://developers.freshworks.com/crm/api/:
 // #contacts (work_number, mobile_number; address, city, state, zipcode, country)
 // #accounts (phone; the same parts of an address)
-import { Address, PhoneNumber } from '@gimble/server';
+import { Address, PhoneNumber } from '@gimble/core';
 import type { Row } from '../vendor/record.js';
 import { entry, invalid, type Part, text } from './record.js';
 

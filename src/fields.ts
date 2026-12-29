@@ -4,8 +4,8 @@
 // #list_all_fields_in_custom_modules (settings/:entity_type/forms, for the exact type and the target of a lookup)
 // #admin_configuration (selector/currencies: an id and the currency code; the outcomes of each type of activity)
 // No address names the main currency of an account, so it is known only when the account has one currency.
-import type { FieldDefinition, Page } from '@gimble/server';
-import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSettings } from '@gimble/server/connector';
+import type { FieldDefinition, Page } from '@gimble/core';
+import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSettings } from '@gimble/core/connector';
 import { callUnified } from './map/call.js';
 import { companyUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';

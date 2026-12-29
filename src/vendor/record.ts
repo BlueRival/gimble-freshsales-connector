@@ -2,7 +2,7 @@
 // #contacts (a record is under its own name, with related records inside it or beside it)
 // #list_all_contacts (contacts, meta.total) and #list_all_accounts (meta.total_pages)
 // #lookup_search (the records are two levels deep: contacts.contacts)
-import { RemoteId } from '@gimble/server';
+import { RemoteId } from '@gimble/core';
 import { z } from 'zod';
 
 /** A record id: a whole number, which some answers give as text. */

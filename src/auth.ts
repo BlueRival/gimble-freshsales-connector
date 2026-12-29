@@ -1,7 +1,7 @@
 // The check of an API key, written from these sections of https://developers.freshworks.com/crm/api/:
 // #authentication (Authorization: Token token=<key>)
 // #admin_configuration (selector/owners; no address names the account, so its address is its id)
-import { type ConnectorAuth, Credentials, type HttpRequest, SignedIn } from '@gimble/server/connector';
+import { type ConnectorAuth, Credentials, type HttpRequest, SignedIn } from '@gimble/core/connector';
 import { urlOf } from './api.js';
 import { classify } from './classify.js';
 import { Owners } from './vendor/config.js';

@@ -1,6 +1,6 @@
 // What setup asks, from this section of https://developers.freshworks.com/crm/api/:
 // #authentication (the bundle alias and the API key, both under Profile Settings, API Settings)
-import { type ConnectorSetup, fail } from '@gimble/server/connector';
+import { type ConnectorSetup, fail } from '@gimble/core/connector';
 import { bundleAliasOf } from './api.js';
 
 const bundleAlias = {

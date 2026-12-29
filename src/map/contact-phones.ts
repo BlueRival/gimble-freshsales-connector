@@ -3,8 +3,8 @@
 // Seen in an account on 2026-12-28: a write of the group replaces it, and a member sent with its id is kept; a number
 // that comes twice is kept once; a label the account does not have is added to its settings, so only a label that every
 // account starts with, or one the number already has, is ever sent.
-import { type JsonObject, PhoneNumber } from '@gimble/server';
-import { phoneDigits } from '@gimble/server/connector';
+import { type JsonObject, PhoneNumber } from '@gimble/core';
+import { phoneDigits } from '@gimble/core/connector';
 import { z } from 'zod';
 import { Id, type Row } from '../vendor/record.js';
 import { invalid, type Part, valueAt } from './record.js';

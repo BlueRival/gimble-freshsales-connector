@@ -1,8 +1,8 @@
 // Tasks. Written from these sections of https://developers.freshworks.com/crm/api/:
 // #tasks (title, due_date, owner_id and the target are mandatory)
 // #list_all_task (the filters: open, due today, due tomorrow, overdue and completed)
-import type { Task, TaskCreate, TaskUpdate } from '@gimble/server';
-import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
+import type { Task, TaskCreate, TaskUpdate } from '@gimble/core';
+import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
 import { common, kept, maxLinks, readOnly, readWrite, required, unreadable } from './features.js';
 import { taskOf, taskSent } from './map/task.js';
 import { byFilter } from './pages.js';

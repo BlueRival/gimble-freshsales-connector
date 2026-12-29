@@ -1,8 +1,8 @@
 // How accounts become unified companies and back, written from these sections of
 // https://developers.freshworks.com/crm/api/:
 // #accounts (the fields; number_of_employees is a band such as 11 to 50, so it is no count)
-import { Company, type CompanyUpdate, type JsonObject } from '@gimble/server';
-import { domainToWebsite, normalizeDomain, type Outcome } from '@gimble/server/connector';
+import { Company, type CompanyUpdate, type JsonObject } from '@gimble/core';
+import { domainToWebsite, normalizeDomain, type Outcome } from '@gimble/core/connector';
 import type { Row } from '../vendor/record.js';
 import type { UnifiedFields } from './fields.js';
 import { addressesOf, addressesSent, addressUnified, phonesOf, phonesSent } from './points.js';

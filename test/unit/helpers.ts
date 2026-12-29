@@ -1,5 +1,5 @@
-import { FieldDefinition, Instant, type Issue, type JsonObject, RemoteId } from '@gimble/server';
-import { type FieldCache, type HttpRequest, TenantSettings } from '@gimble/server/connector';
+import { FieldDefinition, Instant, type Issue, type JsonObject, RemoteId } from '@gimble/core';
+import { type FieldCache, type HttpRequest, TenantSettings } from '@gimble/core/connector';
 import { callContext, fakeHttp } from './http.js';
 
 export const base = 'https://example.myfreshworks.com/crm/sales/api/';

@@ -1,4 +1,4 @@
-import { PhoneNumber, RemoteId } from '@gimble/server';
+import { PhoneNumber, RemoteId } from '@gimble/core';
 import { describe, expect, it } from 'vitest';
 import { contactPhonesOf, contactPhonesSent } from '../../src/map/contact-phones.js';
 

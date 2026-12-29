@@ -1,7 +1,7 @@
 // What an answer means, in Gimble's terms. Written from this section of https://developers.freshworks.com/crm/api/:
 // #error (the status codes, and the error body)
 // No Retry-After is documented for a 429. When one comes, it is taken as seconds.
-import { type Classification, type Classifier, type HttpResponse, parseJson } from '@gimble/server/connector';
+import { type Classification, type Classifier, type HttpResponse, parseJson } from '@gimble/core/connector';
 import { z } from 'zod';
 
 const Text = z.union([z.string(), z.number().transform(String)]);

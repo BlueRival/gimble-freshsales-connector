@@ -1,7 +1,7 @@
 // Notes. Written from these sections of https://developers.freshworks.com/crm/api/:
 // #notes (create, update and delete; no address reads one, and no answer names its author or the record it is on)
-import { type JsonObject, Note, type NoteCreate, type NoteUpdate } from '@gimble/server';
-import type { CallContext, FeatureOf, HttpRequest, ObjectHandler, Outcome } from '@gimble/server/connector';
+import { type JsonObject, Note, type NoteCreate, type NoteUpdate } from '@gimble/core';
+import type { CallContext, FeatureOf, HttpRequest, ObjectHandler, Outcome } from '@gimble/core/connector';
 import { common, kept, maxLinks, unreadable } from './features.js';
 import { linksSent } from './map/activity.js';
 import { baseOf, entry, joinParts, text } from './map/record.js';

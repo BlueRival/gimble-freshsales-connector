@@ -1,7 +1,7 @@
 // Requests and answers, written from this section of https://developers.freshworks.com/crm/api/:
 // #introduction (JSON; a record goes under its own name in the body)
-import type { JsonObject } from '@gimble/server';
-import { type FieldsContext, fail, type HttpRequest, type Outcome } from '@gimble/server/connector';
+import type { JsonObject } from '@gimble/core';
+import { type FieldsContext, fail, type HttpRequest, type Outcome } from '@gimble/core/connector';
 import type { z } from 'zod';
 import { urlOf } from './api.js';
 import { classify, messages } from './classify.js';

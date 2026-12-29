@@ -1,4 +1,4 @@
-import type { JsonObject } from '@gimble/server';
+import type { JsonObject } from '@gimble/core';
 import { describe, expect, it } from 'vitest';
 import { contacts } from '../../src/contact.js';
 import { bodyOf, cacheOf, codeOf, pathOf, run } from './helpers.js';

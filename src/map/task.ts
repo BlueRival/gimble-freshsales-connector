@@ -1,8 +1,8 @@
 // How tasks become unified tasks and back, written from these sections of https://developers.freshworks.com/crm/api/:
 // #tasks (the fields; status 0 is open and 1 is completed)
 // Seen in an account on 2026-12-28: completed_date is the moment the task was completed, and null for an open one.
-import { type JsonObject, type JsonValue, Task, type TaskUpdate } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { type JsonObject, type JsonValue, Task, type TaskUpdate } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { Row } from '../vendor/record.js';
 import { linksOf, linksSent } from './activity.js';
 import type { UnifiedFields } from './fields.js';

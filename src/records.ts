@@ -2,8 +2,8 @@
 // #create_contact (POST /contacts), #contacts (GET /contacts/{id}?include=), #update_a_contact (PUT /contacts/{id}) and
 // #delete_a_contact (DELETE /contacts/{id})
 // The answer to a write leaves out the related records, so the record is read again after one.
-import type { FieldKey, JsonObject, ListQuery, ObjectType, Page, RemoteId } from '@gimble/server';
-import { type CallContext, fail, type Outcome } from '@gimble/server/connector';
+import type { FieldKey, JsonObject, ListQuery, ObjectType, Page, RemoteId } from '@gimble/core';
+import { type CallContext, fail, type Outcome } from '@gimble/core/connector';
 import { classify } from './classify.js';
 import type { Edit, View } from './map/record.js';
 import type { Lister } from './pages.js';
