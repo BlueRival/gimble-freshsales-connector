@@ -13,12 +13,12 @@ import { searchOf } from './search.js';
 const names = { objectType: 'contact', path: 'contacts', name: 'contact' } as const;
 const { found, ...handlers } = recordHandlers<Contact, ContactUpdate>({
   ...names,
-  include: 'owner,sales_accounts',
+  include: 'owner,sales_accounts,phone_numbers',
   lister: byView(),
-  needs: ['custom_field', 'address', 'sales_accounts'],
+  needs: ['custom_field', 'address', 'sales_accounts', 'phone_numbers'],
   read: contactOf,
   sent: contactSent,
-  needsCurrent: ({ companyId, emails }) => companyId !== undefined || emails !== undefined,
+  needsCurrent: ({ companyId, emails, phones }) => [companyId, emails, phones].some((each) => each !== undefined),
 });
 
 const lookup = searchOf({ ...names, searchFields: ['email', 'name'], found });
