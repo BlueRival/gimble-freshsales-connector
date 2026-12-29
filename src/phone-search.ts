@@ -3,8 +3,8 @@
 // Seen in an account on 2026-12-28: a number is kept as its digits, with a plus sign when it was given with one, and is
 // found in that form only. `value` takes a list. Two rules must both match, so each field is a request of its own. A
 // field the CRM does not know finds every contact. The rows leave out the group `phone_numbers`.
-import type { Contact, Page, SearchQuery } from '@gimble/server';
-import { type CallContext, type Outcome, phoneDigits } from '@gimble/server/connector';
+import type { Contact, Page, SearchQuery } from '@gimble/core';
+import { type CallContext, type Outcome, phoneDigits } from '@gimble/core/connector';
 import { entry, invalid, text } from './map/record.js';
 import { answerOf, request, sending } from './request.js';
 import { pageOf, type Row } from './vendor/record.js';

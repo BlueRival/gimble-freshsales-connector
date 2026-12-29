@@ -4,8 +4,8 @@
 // beside the appointment)
 // #create_appointment (appointment_attendees_attributes)
 // The end date of an all-day appointment is taken as its last day, which the docs do not state.
-import { type JsonObject, Meeting, type MeetingAttendee, type MeetingUpdate } from '@gimble/server';
-import type { Outcome } from '@gimble/server/connector';
+import { type JsonObject, Meeting, type MeetingAttendee, type MeetingUpdate } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import { z } from 'zod';
 import { USER_TYPE } from '../api.js';
 import { type Body, Id, type Row } from '../vendor/record.js';

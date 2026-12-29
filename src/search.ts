@@ -1,7 +1,7 @@
 // Searches, written from these sections of https://developers.freshworks.com/crm/api/:
 // #lookup_search (an exact match on one field: name, and email for contacts; no pages)
-import type { Page, SearchQuery } from '@gimble/server';
-import { type CallContext, fail, normalizeEmail, normalizeName, type Outcome } from '@gimble/server/connector';
+import type { Page, SearchQuery } from '@gimble/core';
+import { type CallContext, fail, normalizeEmail, normalizeName, type Outcome } from '@gimble/core/connector';
 import { emailsOf, nameOf } from './map/contact.js';
 import { text } from './map/record.js';
 import { answerOf, request } from './request.js';

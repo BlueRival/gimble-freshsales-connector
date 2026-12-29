@@ -2,8 +2,8 @@
 // https://developers.freshworks.com/crm/api/:
 // #admin_configuration (the selectors)
 // #list_all_deal_fields (choice_type 4: a stage that closes a deal)
-import { type Page, Pipeline, type RemoteId } from '@gimble/server';
-import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from '@gimble/server/connector';
+import { type Page, Pipeline, type RemoteId } from '@gimble/core';
+import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from '@gimble/core/connector';
 import { readOnly } from './features.js';
 import { outcomeOf } from './map/stage.js';
 import { answerOf, notFound, request } from './request.js';

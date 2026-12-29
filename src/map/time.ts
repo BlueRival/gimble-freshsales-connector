@@ -1,6 +1,6 @@
 // Times in answers and requests, written from these sections of https://developers.freshworks.com/crm/api/:
 // #schema (2016-02-13T23:27:49Z; input as YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ)
-import { Instant, LocalDate } from '@gimble/server';
+import { Instant, LocalDate } from '@gimble/core';
 
 const format = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 

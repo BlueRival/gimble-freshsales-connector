@@ -1,5 +1,5 @@
-import { CompanyUpdate, type FieldKey, Instant, type JsonObject, type JsonValue, LocalDate } from '@gimble/server';
-import { fail } from '@gimble/server/connector';
+import { CompanyUpdate, type FieldKey, Instant, type JsonObject, type JsonValue, LocalDate } from '@gimble/core';
+import { fail } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { companies } from '../../src/company.js';
 import { fields } from '../../src/fields.js';

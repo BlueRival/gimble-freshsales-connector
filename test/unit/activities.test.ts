@@ -1,5 +1,5 @@
-import { type JsonObject, MeetingCreate, MeetingUpdate, NoteCreate, TaskCreate } from '@gimble/server';
-import { fail } from '@gimble/server/connector';
+import { type JsonObject, MeetingCreate, MeetingUpdate, NoteCreate, TaskCreate } from '@gimble/core';
+import { fail } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { meetings } from '../../src/meeting.js';
 import { notes } from '../../src/note.js';

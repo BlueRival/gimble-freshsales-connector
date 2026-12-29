@@ -3,8 +3,8 @@
 // #list_all_contacts (a list goes through a view, whose id the filters address gives; sort and sort_type)
 // #list_all_deals ("To fetch all deals", the view named Recent Deals)
 // #list_all_task and #list_all_appointment (one filter in a request)
-import type { ListQuery } from '@gimble/server';
-import { type CallContext, fail, type HttpRequest, type Outcome } from '@gimble/server/connector';
+import type { ListQuery } from '@gimble/core';
+import { type CallContext, fail, type HttpRequest, type Outcome } from '@gimble/core/connector';
 import { entry, invalid, text } from './map/record.js';
 import { answerOf, request } from './request.js';
 import { type Body, type Meta, pageOf, type Row, Views } from './vendor/record.js';

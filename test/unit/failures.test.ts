@@ -1,5 +1,5 @@
-import { CompanyCreate, ContactUpdate, DealUpdate, MeetingUpdate, NoteCreate, NoteUpdate } from '@gimble/server';
-import { type CallContext, type FieldCache, fail, type Outcome } from '@gimble/server/connector';
+import { CompanyCreate, ContactUpdate, DealUpdate, MeetingUpdate, NoteCreate, NoteUpdate } from '@gimble/core';
+import { type CallContext, type FieldCache, fail, type Outcome } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { classify } from '../../src/classify.js';
 import { companies } from '../../src/company.js';

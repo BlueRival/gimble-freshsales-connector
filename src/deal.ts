@@ -1,8 +1,8 @@
 // Deals. Written from these sections of https://developers.freshworks.com/crm/api/:
 // #deals (the related records a deal is read with)
 // #forget_a_deal (a hard delete is a call of its own, so a delete can be undone)
-import type { Deal, DealCreate, DealUpdate } from '@gimble/server';
-import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
+import type { Deal, DealCreate, DealUpdate } from '@gimble/core';
+import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
 import { common, kept, readOnly, readWrite, required } from './features.js';
 import { dealJoined, dealOf, dealSent, dealSentAfter, withForecast } from './map/deal.js';
 import { byView } from './pages.js';

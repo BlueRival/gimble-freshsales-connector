@@ -1,7 +1,7 @@
 // Users can only be read, from the one list that holds them all. Written from this section of
 // https://developers.freshworks.com/crm/api/:
 // #admin_configuration (selector/owners: all users; an account answers with email and is_active for each)
-import { type Page, type RemoteId, type SearchQuery, User } from '@gimble/server';
+import { type Page, type RemoteId, type SearchQuery, User } from '@gimble/core';
 import {
   type CallContext,
   fail,
@@ -10,7 +10,7 @@ import {
   normalizeName,
   type ObjectHandler,
   type Outcome,
-} from '@gimble/server/connector';
+} from '@gimble/core/connector';
 import { readOnly, unreadable } from './features.js';
 import { answerOf, notFound, request } from './request.js';
 import { type Owner, Owners } from './vendor/config.js';

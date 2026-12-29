@@ -1,4 +1,4 @@
-import { RecordChange } from '@gimble/server';
+import { RecordChange } from '@gimble/core';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { changes } from '../../src/changes.js';

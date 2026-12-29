@@ -1,8 +1,8 @@
 // Accounts as unified companies. Written from these sections of https://developers.freshworks.com/crm/api/:
 // #accounts (the related records an account is read with)
 // #forget_account (a hard delete is a call of its own, so a delete can be undone)
-import type { Company, CompanyCreate, CompanyUpdate } from '@gimble/server';
-import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
+import type { Company, CompanyCreate, CompanyUpdate } from '@gimble/core';
+import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
 import { common, readOnly, readWrite, required, unreadable } from './features.js';
 import { companyOf, companySent } from './map/company.js';
 import { byView } from './pages.js';

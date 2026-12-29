@@ -1,8 +1,8 @@
 // The facts about Freshsales that do not depend on the options, from:
 // https://developers.freshworks.com/crm/api/#authentication (one API key for each user)
 // https://crmsupport.freshworks.com/support/solutions/articles/50000010025 (the limits by plan)
-import { ConnectorId } from '@gimble/server';
-import type { ConnectorManifest } from '@gimble/server/connector';
+import { ConnectorId } from '@gimble/core';
+import type { ConnectorManifest } from '@gimble/core/connector';
 
 const minuteMs = 60 * 1000;
 

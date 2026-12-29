@@ -8,8 +8,8 @@ import {
   type FieldDefinition,
   type JsonObject,
   type JsonValue,
-} from '@gimble/server';
-import { fail, type Outcome, type TenantSettings } from '@gimble/server/connector';
+} from '@gimble/core';
+import { fail, type Outcome, type TenantSettings } from '@gimble/core/connector';
 import { z } from 'zod';
 import { Id, type Row } from '../vendor/record.js';
 import type { UnifiedFields } from './fields.js';

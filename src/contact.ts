@@ -1,8 +1,8 @@
 // Contacts. Written from these sections of https://developers.freshworks.com/crm/api/:
 // #contacts (the related records a contact is read with)
 // #forget_a_contact (a hard delete is a call of its own, so a delete can be undone)
-import type { Contact, ContactCreate, ContactUpdate } from '@gimble/server';
-import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
+import type { Contact, ContactCreate, ContactUpdate } from '@gimble/core';
+import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
 import { common, kept, readOnly, readWrite, required, unreadable } from './features.js';
 import { contactOf, contactSent } from './map/contact.js';
 import { byView } from './pages.js';

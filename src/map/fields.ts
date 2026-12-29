@@ -2,7 +2,7 @@
 // #list_all_contact_fields (name, label, type, default, required, choices)
 // #list_all_sales_activity_fields (the types of custom fields)
 // #create_record_in_custom_module (a record keeps the text of a custom choice, and the id of a standard one)
-import { FieldDefinition, type FieldType, type ObjectType } from '@gimble/server';
+import { FieldDefinition, type FieldType, type ObjectType } from '@gimble/core';
 import { FormField, type Forms, type VendorField } from '../vendor/config.js';
 
 /** The fields of one object that back unified fields, by name. */

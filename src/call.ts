@@ -1,7 +1,7 @@
 // Logged calls. Written from this section of https://developers.freshworks.com/crm/api/:
 // #phone_calls (POST phone_calls logs a call that was made)
 // Seen in an account on 2026-12-28: GET and PUT phone_calls/{id} read and change one. None lists or deletes them.
-import type { Call, CallCreate, CallUpdate } from '@gimble/server';
+import type { Call, CallCreate, CallUpdate } from '@gimble/core';
 import {
   type CallContext,
   fail,
@@ -9,7 +9,7 @@ import {
   type HttpRequest,
   type ObjectHandler,
   type Outcome,
-} from '@gimble/server/connector';
+} from '@gimble/core/connector';
 import { common, kept, maxLinks, readWrite, required, unreadable } from './features.js';
 import { callOf, callSent } from './map/call.js';
 import { answerOf, notFound, request, sending } from './request.js';
