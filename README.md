@@ -14,10 +14,6 @@
 
 <br clear="right">
 
-## Status
-
-An early preview at version 0.0.x: the interface will change. It is built from the vendor's API documentation, and **not yet tested against a real Freshsales account**.
-
 ## Setup
 
 There is no app to register. Each account is linked with the API key of one of its users.
