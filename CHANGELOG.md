@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.17 - 2026-12-29
+
+- The package now needs `@gimble/core`, the new name of `@gimble/server`. Install `@gimble/core` and change your imports to it.
+
 ## 0.0.16 - 2026-12-29
 
 - Contacts: `phones` holds the other phone numbers too, and the search by phone finds them.
