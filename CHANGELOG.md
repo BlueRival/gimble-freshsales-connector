@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.16 - 2026-12-29
+
+- Contacts: `phones` holds the other phone numbers too, and the search by phone finds them.
+- Contacts: a write of `phones` now replaces the other phone numbers, which it left alone before.
+
 ## 0.0.15 - 2026-12-28
 
 - Companies have a domain, read from their website and written to it.
