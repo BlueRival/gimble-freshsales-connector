@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.22 - 2026-12-30
+
+- Fixed: a list of meetings could miss some of those that start at the same time.
+
 ## 0.0.21 - 2026-12-30
 
 - Lists of companies, contacts and deals have up to 100 records on a page, and `pageSize` is heeded.
