@@ -94,8 +94,11 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     an attendee; Freshsales adds the maker only when others attend, so the connector adds the maker to one without
     attendees. That a second user's records are left out is inferred: the account has one user.
   - The task filters `open` and `completed` together give all tasks; overdue ones are open. The appointment filter
-    `complete` gave every appointment, those to come included, and `open` those that have not ended, so a list can name
-    an appointment twice.
+    `complete` gave every appointment, those to come included, and `open` those that have not ended.
+  - Appointments come by their start only; `sort` is ignored. With 60 of 120 at one start, a walk of `complete` gave 99 or
+    114 of the 120 and `open` 100, because those with the same start change places between pages. The filter `past`, which
+    is not on the vendor's page, gave all 120 in every one of four walks, those to come included, the newest first. So a
+    list reads `past`, then `open`, and can name an appointment twice.
   - An all-day appointment is kept from 09:00Z on its first day to 18:00Z on its last, whatever its time zone.
   - A duplicate is a 400 whose message holds `is not unique`: a name of an account, an address of a contact.
   - A contact needs an email address: one without, and a write that removes the last one, are refused with `Need to fill
