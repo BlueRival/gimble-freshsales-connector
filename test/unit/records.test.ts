@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 import { companies } from '../../src/company.js';
 import { contacts } from '../../src/contact.js';
 import { deals } from '../../src/deal.js';
-import { freshsales } from '../../src/index.js';
+import { Freshsales } from '../../src/index.js';
 import { notes } from '../../src/note.js';
 import { account, at, bodyOf, cacheOf, codeOf, dealFields, id, pathOf, paths, run } from './helpers.js';
 
@@ -48,7 +48,7 @@ const deal = (more: JsonObject = {}): JsonObject => ({
 
 describe('options', () => {
   it('refuses an option it does not know', () => {
-    expect(() => freshsales.configure({ apiKey: 'key-1' })).toThrow(UsageError);
+    expect(() => new Freshsales({ timeoutMs: 0 })).toThrow(UsageError);
   });
 });
 

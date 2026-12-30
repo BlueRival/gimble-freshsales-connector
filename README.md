@@ -10,7 +10,7 @@
 
 **The Freshsales connector of [gimble](https://github.com/BlueRival/gimble), which puts one interface in front of many CRM systems.**
 
-[Documentation](https://bluerival.com/oss/gimble/freshsales) &middot; [Change log](https://github.com/BlueRival/gimble-freshsales-connector/blob/main/CHANGELOG.md)
+[Documentation](https://bluerival.com/oss/gimble/crms#freshsales) &middot; [Change log](https://github.com/BlueRival/gimble-freshsales-connector/blob/main/CHANGELOG.md)
 
 <br clear="right">
 
@@ -21,7 +21,7 @@ There is no app to register. Each account is linked with the API key of one of i
 ### 1. Install
 
 ```sh
-npm install @gimble/core @gimble/freshsales
+npm install @gimble/core @gimble/freshsales @gimble/express @gimble/storage-postgres
 ```
 
 ### 2. Find the API key and the bundle alias
@@ -34,50 +34,73 @@ From Freshworks: [Authentication](https://developers.freshworks.com/crm/api/#aut
 
 ### 3. Options
 
-No option is required, so `{}` is enough.
+`new Freshsales(options)` takes these.
+
+None of them is required.
 
 | Option           | Required | What it is                                                                                      |
 | ---------------- | -------- | ----------------------------------------------------------------------------------------------- |
-| `defaultVersion` | no       | The version of the vendor's API for new connections. There is one so far, which is the default. |
-| `timeoutMs`      | no       | How long a request may take, in milliseconds. The default is 30,000.                            |
+| `defaultVersion` | no       | The version of Freshsales's API for new connections. There is one so far, which is the default. |
+| `limits`         | no       | The request limits, in place of the ones under [Request limits](#request-limits).               |
+| `timeoutMs`      | no       | How long one try of a request may take, in milliseconds. The default is 30,000.                 |
 
-### 4. Link an account
-
-The code of a link is the same for every CRM. The [functions of `@gimble/core`](https://github.com/BlueRival/gimble#functions)
-say what `setup`, `connection` and `update` are. [`createApp`](https://github.com/BlueRival/gimble#createapp) does these
-steps for you; its return address is `<publicUrl>/callback`.
-
-Setup shows a form with two fields:
+### 4. Add it to the core
 
 ```js
-import { connect, continueSetup, startSetup } from '@gimble/core';
-import { freshsales } from '@gimble/freshsales';
+import { createCore } from '@gimble/core';
+import { ExpressTransport } from '@gimble/express';
+import { Freshsales } from '@gimble/freshsales';
+import { PostgresStorage } from '@gimble/storage-postgres';
 
-const options = {};
-const step = await startSetup({ connector: freshsales, options, returnUrl: 'https://app.example.com/crm/callback' });
-// { ok: true, value: { kind: 'form', setup: '...', fields: [...] } }: show the fields to the user
-
-const ready = await continueSetup({
-  connector: freshsales,
-  options,
-  setup,
-  input: { bundleAlias: 'example.myfreshworks.com', apiKey: '...' },
+const core = createCore({
+  encryptionKey: process.env.GIMBLE_KEY,
+  storage: new PostgresStorage({ url: process.env.DATABASE_URL }),
+  transport: new ExpressTransport({
+    app,
+    publicUrl: 'https://app.example.com/api/crm',
+    userId: (request) => request.session.userId,
+  }),
+  connectors: [new Freshsales()],
 });
-// { ok: true, value: { kind: 'ready', connection: '...' } }: store `connection` as a secret
-
-const opened = await connect({ connector: freshsales, options, connection, update });
+await core.start();
+const freshsales = core.connector('freshsales');
 ```
 
-### 5. What your customer does
+### 5. Link an account
+
+Ask the person for the two values, and keep the `id` with your customer:
+
+```js
+const made = await freshsales.auth.key.create({ bundleAlias: 'example.myfreshworks.com', apiKey: '...' });
+// { ok: true, id: '...' }
+```
+
+Then read and write:
+
+```js
+const crm = await freshsales.connect(id);
+const page = await crm.contacts.list({ pageSize: 50 });
+```
+
+What each of these does is in the [README of `@gimble/core`](https://github.com/BlueRival/gimble#readme).
+
+### 6. What your customer does
 
 They copy the two values into your form. The link has the rights of the user whose key it is.
-
-To receive changes, an administrator makes workflows by hand: see [Changes](#changes).
 
 ## Request limits
 
 The connector paces requests to the limits of the Free and Growth plans: 400 in a minute and 1,000 in an hour for each
-account. The Pro plan allows 2,000 in an hour and the Enterprise plan 5,000; pass those in `limitsOverride` to use them.
+account. The Pro plan allows 2,000 in an hour and the Enterprise plan 5,000. For those, pass both limits:
+
+```js
+new Freshsales({
+  limits: [
+    { kind: 'rate', scope: 'tenant', limit: 400, windowMs: 60_000 },
+    { kind: 'rate', scope: 'tenant', limit: 2000, windowMs: 3_600_000 },
+  ],
+});
+```
 
 ## Objects
 
@@ -121,15 +144,6 @@ account. The Pro plan allows 2,000 in an hour and the Enterprise plan 5,000; pas
 - Deleted records are not listed. A deleted company, contact or deal can be restored in Freshsales.
 - Settings: the currency, when the account has only one.
 
-## Changes
-
-Freshsales has no API for webhooks, so `crm.changes.watch` sends nothing and returns `steps`: the workflows that an
-administrator makes by hand, two for each object, with the values to enter. Workflows need the Growth plan or a higher one.
-
-- New companies, contacts and deals are reported, and updates of the fields named in the conditions of the workflow.
-- Deletes are not reported, and neither are other objects.
-- `crm.changes.stop` cannot remove the workflows. The administrator does that.
-
 ## Errors
 
 Accounts made before 17 August 2018 answer invalid input with the status for a failure of the server, so this package
@@ -141,6 +155,6 @@ These are inferred from the documentation, or are not stated in it, and no call 
 
 - That the lists leave out the tasks and meetings of other users. The test account has one user.
 - Whether the limits count for an account or for a user.
-- Accounts on the older `freshsales.io` addresses. Setup refuses those now.
+- Accounts on the older `freshsales.io` addresses. The sign-in refuses those now.
 
-Home page: https://bluerival.com/oss/gimble/freshsales
+Home page: https://bluerival.com/oss/gimble/crms#freshsales

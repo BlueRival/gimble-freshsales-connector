@@ -6,12 +6,12 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
 - Notes: `vendors/freshsales.md`. The vendor's reference is one page with inconsistent samples, so more items than
   usual are unsettled, and this connector is built last.
 - API: REST, unversioned. `apiBase` is `https://<bundle alias>/crm/sales/api`.
-- Auth: `api_key` only. The vendor documents no OAuth for apps outside its marketplace. Each user has one key, sent as
-  `Authorization: Token token=<key>`. The setup inputs are the API key and `bundleAlias` (the host name shown under
-  the key, for example `example.myfreshworks.com`); `verifyApiKey` checks it with one call to the owners selector.
-  `pkce: false`, `refreshTokenRotation: 'none'`. No revoke. A `401` is `auth_required`, and the grant then needs a new
+- Sign-in: `key` only. The vendor documents no OAuth for apps outside its marketplace. Each user has one key, sent as
+  `Authorization: Token token=<key>`. The sign-in asks for the API key and `bundleAlias` (the host name shown under
+  the key, for example `example.myfreshworks.com`); one call to the owners selector checks it.
+  No revoke. A `401` is `auth_required`, and the grant then needs a new
   key.
-- Tenancy: `one_per_grant`. One key reaches the CRM account named by the bundle alias, and the vendor offers no
+- One account per sign-in. One key reaches the CRM account named by the bundle alias, and the vendor offers no
   account id endpoint, so `tenant.tenantId` is the bundle alias in lower case.
 - allowedHosts: `*.myfreshworks.com` and `*.freshworks.com`. A bundle alias outside them is `validation_failed`.
 - Objects:
@@ -59,8 +59,8 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   joined with semicolons. Standard fields that back no unified field are read only. The number of
   employees is a range, so it stays in `customFields`.
 - Money: `amount` in the deal's currency; `base_currency_amount` goes into `customFields`.
-- Limits: `rate` 400 per 60 seconds and 1,000 per 3,600 seconds per tenant (the Free and Growth plans; hosts on Pro
-  and Enterprise override with 2,000 and 5,000 per hour). One vendor article says the limit is per account, another
+- Limits: `rate` 400 per 60 seconds and 1,000 per 3,600 seconds per tenant (the Free and Growth plans; the option
+  `limits` replaces them, with 2,000 per hour on Pro and 5,000 on Enterprise). One vendor article says the limit is per account, another
   per user; the defaults assume per account, the stricter reading.
 - Errors: `{ errors: { code, message } }`. `400` is `validation_failed`, `401` is `auth_required`, `403` is
   `permission_denied`, `404` is `not_found`, `429` is `rate_limited` (no `Retry-After` is documented, so core's
@@ -109,7 +109,8 @@ this Email to submit the form.`, also when the contact has a phone number and al
   - A duplicate is a `400` with "is not unique" in the message. The other sentences come in any language.
   - The accounts sent for a contact replace the ones it has. The user who makes a meeting becomes an attendee.
 
-- Changes: proof `watch`, with `steps`: no API makes a workflow, so an administrator makes two for each object, one for new
+- Webhooks are for version 2 of gimble (https://github.com/BlueRival/gimble/issues/80). The connector read them until
+  0.0.18, whose `src/changes.ts` holds the working code. How it worked: no API makes a workflow, so an administrator makes two for each object, one for new
   records and one for new or updated ones. The secret of the watch is in the header `X-Gimble-Secret`, and the content is
   one we define. Companies, contacts and deals only, because only their ids have a documented placeholder. Workflows have
   no trigger for a delete. An update counts only when it changes a field in the conditions of the workflow, so

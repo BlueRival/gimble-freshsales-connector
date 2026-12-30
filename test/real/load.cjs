@@ -1,6 +1,6 @@
-const { connect } = require('@gimble/core');
-const { freshsales: connector } = require('@gimble/freshsales');
+const { createCore } = require('@gimble/core');
+const { Freshsales } = require('@gimble/freshsales');
 
-if (typeof connector.configure !== 'function') throw new Error('The connector has no configure function.');
-if (typeof connect !== 'function') throw new Error('The core has no connect function.');
+if (new Freshsales().name !== 'freshsales') throw new Error('The connector has no name.');
+if (typeof createCore !== 'function') throw new Error('The core has no createCore function.');
 console.log('Loaded with require.');
