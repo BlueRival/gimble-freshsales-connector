@@ -128,6 +128,9 @@ new Freshsales({
 - Freshsales lists tasks and meetings for the user of the API key only: the tasks this user owns and the meetings this
   user attends. The others are read by their id. Use the API key of a user who is part of the work you sync.
 - Notes: create, update and delete. The API cannot read a note, so its link is not returned.
+- Freshsales loses some of the meetings that start at the same time while it gives a list page by page. The connector
+  reads the list from both ends to get them, so a list names most meetings twice: keep one of each id. When more than 30
+  meetings start at the same time, some can still be missing.
 - Tasks, meetings and notes link to one contact, company or deal.
 - Freshsales keeps a website without `https://`, and a phone number without the characters between its digits. It keeps one
   address, without its kind.

@@ -8,7 +8,7 @@
     "method": "GET",
     "url": "https://example.myfreshworks.com/crm/sales/api/appointments",
     "query": {
-      "filter": "open",
+      "filter": "past",
       "page": "1",
       "per_page": "25",
       "include": "creater,targetable,appointment_attendees"
