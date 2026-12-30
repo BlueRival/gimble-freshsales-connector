@@ -137,7 +137,7 @@ new Freshsales({
   round it. A custom checkbox is never empty: clearing it unchecks it.
 - The exact type of a custom field comes from the forms in the account's settings. With an API key that may not see
   them, a date with a time is given as a date, a web address as text, and a lookup cannot be written.
-- Lists come 25 records at a time. A listed record that lacks some of its fields is read again on its own, one request
+- A page of a list holds up to 100 companies, contacts or deals, and up to 25 tasks or meetings. A listed record that lacks some of its fields is read again on its own, one request
   for each.
 - Companies, contacts and deals are listed through the view of all records. The API has no filter by time of change:
   `modifiedSince` reads those three newest first until it meets an older record, and reads all tasks and meetings.

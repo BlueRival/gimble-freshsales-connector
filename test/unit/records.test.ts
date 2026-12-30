@@ -56,14 +56,23 @@ describe('a list of records', () => {
   it('reads the view of all records, and the next page of the same view without looking it up again', async () => {
     const { ctx, sent } = run([
       views,
-      { contacts: [contact(1)], meta: { total: 30 } },
+      { contacts: [contact(1)], meta: { total: 130 } },
       { contacts: [], meta: { total: 30 } },
     ]);
     const first = await contacts.list(ctx, {});
-    expect(first).toMatchObject({ ok: true, value: { items: [{ id: '1' }], nextCursor: '4:2:1' } });
+    expect(first).toMatchObject({ ok: true, value: { items: [{ id: '1' }], nextCursor: '4:2x100:1' } });
     await contacts.list(ctx, { cursor: '4:2' });
     expect(paths(sent)).toEqual(['GET contacts/filters', 'GET contacts/view/4', 'GET contacts/view/4']);
     expect(sent[2]?.query).toMatchObject({ page: '2' });
+  });
+
+  it('asks for the page size the caller wants, up to 100, and keeps it on the pages after', async () => {
+    const full = { contacts: [contact(1)], meta: { total: 300 } };
+    const { ctx, sent } = run([views, full, views, full, full]);
+    expect(await contacts.list(ctx, { pageSize: 1000 })).toMatchObject({ value: { nextCursor: '4:2x100:1' } });
+    expect(await contacts.list(ctx, { pageSize: 40 })).toMatchObject({ value: { nextCursor: '4:2x40:1' } });
+    await contacts.list(ctx, { cursor: '4:2x40:1', pageSize: 10 });
+    expect(sent.map(({ query }) => query?.['per_page'])).toEqual([undefined, '100', undefined, '40', '40']);
   });
 
   it('stops at the first record that is older than the time asked for', async () => {
@@ -95,7 +104,10 @@ describe('a list of records', () => {
 
   it('gives the same cursor again when the account answers with the same page, so that the walk stops', async () => {
     const { ctx } = run([{ contacts: [contact(1)] }]);
-    expect(await contacts.list(ctx, { cursor: '4:2:1' })).toMatchObject({ ok: true, value: { nextCursor: '4:2:1' } });
+    expect(await contacts.list(ctx, { cursor: '4:2:1' })).toMatchObject({
+      ok: true,
+      value: { nextCursor: '4:2x25:1' },
+    });
   });
 
   it('says so when the account has no view of all records', async () => {
@@ -103,7 +115,7 @@ describe('a list of records', () => {
     expect(codeOf(await companies.list(ctx, {}))).toBe('unsupported');
   });
 
-  it.each(['x', '4:0', '4:2:1:1', '../1:1'])('refuses the cursor "%s"', async (cursor) => {
+  it.each(['x', '4:0', '4:2x0', '4:2x101', '4:2:1:1', '../1:1'])('refuses the cursor "%s"', async (cursor) => {
     const { ctx, sent } = run([]);
     expect(codeOf(await contacts.list(ctx, { cursor }))).toBe('validation_failed');
     expect(sent).toEqual([]);

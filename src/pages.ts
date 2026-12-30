@@ -1,5 +1,5 @@
 // How lists are paged, written from these sections of https://developers.freshworks.com/crm/api/:
-// #pagination (page starts at 1, 25 records on a page)
+// #pagination (page starts at 1, 25 records on a page; per_page changes that here too, seen in a real account)
 // #list_all_contacts (a list goes through a view, whose id the filters address gives; sort and sort_type)
 // #list_all_deals ("To fetch all deals", the view named Recent Deals)
 // #list_all_task and #list_all_appointment (one filter in a request)
@@ -9,8 +9,14 @@ import { entry, invalid, text } from './map/record.js';
 import { answerOf, request } from './request.js';
 import { type Body, type Meta, pageOf, type Row, Views } from './vendor/record.js';
 
-/** The records on a page. No parameter to change it is documented for these lists. */
-const pageSize = 25;
+/**
+ * The most records on a page of a view, and of a filter. Freshsales answers a larger number with this many, so a list
+ * that asked for more would count its pages wrong and miss records.
+ */
+const maxPage = { view: 100, filter: 25 } as const;
+
+/** The records on a page of a cursor that names no size, which is what Freshsales gives when none is asked for. */
+const unnamedSize = 25;
 
 /** One page of records, with the answer they came in. */
 export interface Rows {
@@ -28,30 +34,38 @@ export interface Listed {
 
 export type Lister = (ctx: CallContext, listed: Listed, query: ListQuery) => Promise<Outcome<Rows>>;
 
-/** A page of a list: the view or the filter it is in, its number, and the first record of the page before it. */
+/**
+ * A page of a list: the view or the filter it is in, its number, the records on each page, and the first record of the
+ * page before it. A list keeps the size it started with, since the number of a page means nothing without it.
+ */
 interface Place {
   readonly part: string;
   readonly page: number;
+  readonly size: number;
   readonly after?: string | undefined;
 }
 
-const cursorFormat = /^([a-z]+|\d+):([1-9]\d{0,8})(?::(\d{1,16}))?$/;
+const cursorFormat = /^([a-z]+|\d+):([1-9]\d{0,8})(?:x([1-9]\d?|100))?(?::(\d{1,16}))?$/;
 
 function placeOf(cursor: string): Place | undefined {
-  const [, part, page, after] = cursorFormat.exec(cursor) ?? [];
-  return part === undefined || page === undefined ? undefined : { part, page: Number(page), after };
+  const [, part, page, size = unnamedSize, after] = cursorFormat.exec(cursor) ?? [];
+  return part === undefined || page === undefined ? undefined : { part, page: Number(page), size: Number(size), after };
 }
 
-const cursorOf = ({ part, page, after }: Place) =>
-  [part, String(page), ...(after === undefined ? [] : [after])].join(':');
+const cursorOf = ({ part, page, size, after }: Place) =>
+  [part, `${String(page)}x${String(size)}`, ...(after === undefined ? [] : [after])].join(':');
+
+const firstPage = (part: string, most: number, size = most): Place => ({ part, page: 1, size: Math.min(size, most) });
+
+const pageQuery = ({ page, size }: Place) => ({ page: String(page), per_page: String(size) });
 
 const foreignCursor = () => invalid('cursor', 'This cursor is not from this list. Start the list again without one.');
 
 /** Whether there is a page after this one. An answer that does not say is followed until a page is empty. */
-function hasMore({ page }: Place, count: number, { total, total_pages: pages }: Meta): boolean {
+function hasMore({ page, size }: Place, count: number, { total, total_pages: pages }: Meta): boolean {
   if (count === 0) return false;
   if (typeof pages === 'number') return page < pages;
-  return typeof total !== 'number' || (page - 1) * pageSize + count < total;
+  return typeof total !== 'number' || (page - 1) * size + count < total;
 }
 
 /**
@@ -84,16 +98,16 @@ async function viewOfAll(
 
 /** The place a cursor names, or the first page of the view of all records. */
 async function startOf(
-  ctx: CallContext,
-  listed: Listed,
-  { cursor, documented }: { readonly cursor: string | undefined; readonly documented: string | undefined },
+  { ctx, listed }: { readonly ctx: CallContext; readonly listed: Listed },
+  { cursor, pageSize }: ListQuery,
+  documented: string | undefined,
 ): Promise<Outcome<Place>> {
   if (cursor !== undefined) {
     const place = placeOf(cursor);
     return place && /^\d+$/.test(place.part) ? { ok: true, value: place } : foreignCursor();
   }
   const view = await viewOfAll(ctx, listed, documented);
-  return view.ok ? { ok: true, value: { part: view.value, page: 1 } } : view;
+  return view.ok ? { ok: true, value: firstPage(view.value, maxPage.view, pageSize) } : view;
 }
 
 /** Whether a record is older than the time asked for. One without a time counts as changed. */
@@ -106,14 +120,14 @@ const isOlder = (since: string | undefined) => (row: Row) =>
  */
 export const byView =
   (documented?: string): Lister =>
-  async (ctx, listed, { cursor, modifiedSince }) => {
-    const start = await startOf(ctx, listed, { cursor, documented });
+  async (ctx, listed, query) => {
+    const start = await startOf({ ctx, listed }, query, documented);
     if (!start.ok) return start;
-    const { part, page } = start.value;
+    const { modifiedSince } = query;
     const sort = modifiedSince === undefined ? (['created_at', 'asc'] as const) : (['updated_at', 'desc'] as const);
-    const query = { page: String(page), sort: sort[0], sort_type: sort[1], include: listed.include };
-    const sent = { ...request(ctx, listed.operation, `${listed.path}/view/${part}`), query };
-    const got = await pageOfRows(ctx, listed, sent);
+    const sent = request(ctx, listed.operation, `${listed.path}/view/${start.value.part}`);
+    const asked = { ...pageQuery(start.value), sort: sort[0], sort_type: sort[1], include: listed.include };
+    const got = await pageOfRows(ctx, listed, { ...sent, query: asked });
     if (!got.ok) return got;
     const { rows, meta, body } = got.value;
     const kept = rows.filter((row) => !isOlder(modifiedSince)(row));
@@ -124,16 +138,16 @@ export const byView =
 /** Lists through each filter in turn, since a request takes one. There is no order to ask for. */
 export const byFilter =
   (filters: readonly [string, ...string[]]): Lister =>
-  async (ctx, listed, { cursor, modifiedSince }) => {
-    const place = cursor === undefined ? { part: filters[0], page: 1 } : placeOf(cursor);
+  async (ctx, listed, { cursor, pageSize, modifiedSince }) => {
+    const place = cursor === undefined ? firstPage(filters[0], maxPage.filter, pageSize) : placeOf(cursor);
     if (place === undefined || !filters.includes(place.part)) return foreignCursor();
-    const { part, page } = place;
-    const query = { filter: part, page: String(page), include: listed.include };
+    const { part, size } = place;
+    const query = { filter: part, ...pageQuery(place), include: listed.include };
     const got = await pageOfRows(ctx, listed, { ...request(ctx, listed.operation, listed.path), query });
     if (!got.ok) return got;
     const { rows, meta, body } = got.value;
     const following = filters[filters.indexOf(part) + 1];
-    const next = cursorAfter(place, rows, meta) ?? (following && cursorOf({ part: following, page: 1 }));
+    const next = cursorAfter(place, rows, meta) ?? (following && cursorOf(firstPage(following, maxPage.filter, size)));
     return {
       ok: true,
       value: { rows: rows.filter((row) => !isOlder(modifiedSince)(row)), body, ...entry('nextCursor', next) },

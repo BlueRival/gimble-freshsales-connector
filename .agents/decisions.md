@@ -42,8 +42,10 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   `updated_at` descending and stops at the first older record; without, by `created_at` ascending. Tasks and
   appointments have no order to ask for, so all of them are read and the older ones left out. A listed record that
   lacks fields the model needs is read on its own. Records updated while a sync pages can move between pages, so
-  `modifiedSince: best_effort`. Page size is unsettled (default 25). An answer does not name its page, so the cursor
-  holds the first record of the page before, and a page that starts with it again repeats the cursor.
+  `modifiedSince: best_effort`. A page holds what the caller asks for, up to 100 in a view and 25
+  in a list of tasks or appointments: Freshsales gives that many when asked for more, with no error (seen in the test
+  account). The cursor holds the size, so the pages after count the same. An answer does not name its page, so the
+  cursor holds the first record of the page before, and a page that starts with it again repeats the cursor.
 - Deletes: `delete` is declared, `recoverable` for contacts, companies and deals (inferred: the hard delete is a call
   of its own) and `permanent` for the others. `list_deleted` is not declared: the vendor has no deleted-records list.
 - Search: the lookup endpoint, exact match on one field: contacts by email and name, companies and deals by name.
@@ -105,7 +107,7 @@ this Email to submit the form.`, also when the contact has a phone number and al
   - Notes cannot be read by id (404). `contacts/<id>/notes` lists those of one contact.
   - Every answer has `per-min-x-ratelimit-limit`, `-remaining` and `-reset`, and `x-ratelimit-limit`, `-remaining` and
     `-reset`: 400 a minute and 5,000 an hour in the trial.
-  - The view All Deals exists beside Recent Deals. A page holds 25 records.
+  - The view All Deals exists beside Recent Deals. A page holds 25 records unless `per_page` says otherwise.
   - A duplicate is a `400` with "is not unique" in the message. The other sentences come in any language.
   - The accounts sent for a contact replace the ones it has. The user who makes a meeting becomes an attendee.
 

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.21 - 2026-12-30
+
+- Lists of companies, contacts and deals have up to 100 records on a page, and `pageSize` is heeded.
+
 ## 0.0.20 - 2026-12-30
 
 - Changed: the license is now the Apache License 2.0, which includes a patent grant. It was MIT. Versions up to 0.0.19 keep the MIT license.
