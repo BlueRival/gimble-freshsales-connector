@@ -95,10 +95,12 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
     attendees. That a second user's records are left out is inferred: the account has one user.
   - The task filters `open` and `completed` together give all tasks; overdue ones are open. The appointment filter
     `complete` gave every appointment, those to come included, and `open` those that have not ended.
-  - Appointments come by their start only; `sort` is ignored. With 60 of 120 at one start, a walk of `complete` gave 99 or
-    114 of the 120 and `open` 100, because those with the same start change places between pages. The filter `past`, which
-    is not on the vendor's page, gave all 120 in every one of four walks, those to come included, the newest first. So a
-    list reads `past`, then `open`, and can name an appointment twice.
+  - Appointments come by their start only; `sort` is ignored. Those with the same start change places between pages, so a
+    walk of one filter repeats some and loses others, while its count is right. Seen with 120 appointments in groups of 2,
+    4, 10 and 30 at one start, on pages of 25 and 10, in the past and to come: `open` then `complete` gave 103 to 120, the
+    filter `past`, which is not on the vendor's page, then `open` gave 109 to 120, and `past` then `complete` gave all 120
+    in each of 14 walks. `past` holds those to come too and gives the newest first. So a list reads `past`, then
+    `complete`, and names most appointments twice. With all 120 at one start no walk gave more than 72.
   - An all-day appointment is kept from 09:00Z on its first day to 18:00Z on its last, whatever its time zone.
   - A duplicate is a 400 whose message holds `is not unique`: a name of an account, an address of a contact.
   - A contact needs an email address: one without, and a write that removes the last one, are refused with `Need to fill
