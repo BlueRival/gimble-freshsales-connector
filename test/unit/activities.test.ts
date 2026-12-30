@@ -101,13 +101,19 @@ describe('tasks', () => {
       ok: true,
       value: {
         items: [{ done: false, due: { at: '2026-02-03T02:30:00.000Z' }, links: [{ objectType: 'company', id: '10' }] }],
-        nextCursor: 'completed:1',
+        nextCursor: 'completed:1x25',
       },
     });
-    const second = await tasks.list(ctx, { cursor: 'completed:1' });
+    const second = await tasks.list(ctx, { cursor: 'completed:1x25' });
     expect(second).toMatchObject({ ok: true, value: { items: [{ done: true }] } });
     expect(second.ok && second.value).not.toHaveProperty('nextCursor');
     expect(sent.map(({ query }) => query?.['filter'])).toEqual(['open', 'completed']);
+  });
+
+  it('ask for no more than the 25 that a page can hold', async () => {
+    const { ctx, sent } = run([{ tasks: [task(1)], meta: { total: 60 } }]);
+    expect(await tasks.list(ctx, { pageSize: 100 })).toMatchObject({ value: { nextCursor: 'open:2x25:1' } });
+    expect(sent[0]?.query).toMatchObject({ per_page: '25' });
   });
 
   it('take one link', async () => {

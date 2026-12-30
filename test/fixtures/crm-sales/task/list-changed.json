@@ -10,6 +10,7 @@
     "query": {
       "filter": "open",
       "page": "1",
+      "per_page": "25",
       "include": "targetable"
     }
   },
