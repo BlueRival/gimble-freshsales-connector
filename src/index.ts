@@ -1,7 +1,6 @@
-import { type Connector, UsageError } from '@gimble/core/connector';
+import { type ConnectorVersion, type CrmConnector, UsageError } from '@gimble/core/connector';
 import { API_VERSION } from './api.js';
 import { auth } from './auth.js';
-import { changes } from './changes.js';
 import { callFeatures, calls } from './call.js';
 import { companies, companyFeatures } from './company.js';
 import { contactFeatures, contacts } from './contact.js';
@@ -10,15 +9,14 @@ import { taskFeatures, tasks } from './task.js';
 import { meetingFeatures, meetings } from './meeting.js';
 import { noteFeatures, notes } from './note.js';
 import { fields } from './fields.js';
-import { manifest } from './manifest.js';
-import { Options } from './options.js';
+import { type FreshsalesOptions, Options } from './options.js';
 import { pipelineFeatures, pipelines } from './pipeline.js';
-import { setup } from './setup.js';
+import { allowedHosts, displayName, limits } from './profile.js';
 import { userFeatures, users } from './user.js';
 
-export { Options } from './options.js';
+export type { FreshsalesOptions } from './options.js';
 
-const version = {
+const version: ConnectorVersion = {
   features: {
     user: userFeatures,
     company: companyFeatures,
@@ -44,22 +42,28 @@ const version = {
   fields,
 };
 
-/** The Freshsales connector. Its options are `Options`. */
-export const freshsales: Connector = {
-  manifest,
-  configure: (given) => {
-    const parsed = Options.safeParse(given);
-    if (!parsed.success) {
-      const problems = parsed.error.issues.map(({ path, message }) => `${path.join('.') || 'options'}: ${message}`);
-      throw new UsageError(`The connector options are not valid. ${problems.join(' ')}`);
-    }
-    const options = parsed.data;
-    return {
-      setup,
-      auth,
-      versions: { [API_VERSION]: version },
-      defaultVersion: options.defaultVersion ?? API_VERSION,
-      changes,
-    };
-  },
-};
+function checked(given: FreshsalesOptions): Options {
+  const parsed = Options.safeParse(given);
+  if (parsed.success) return parsed.data;
+  const problems = parsed.error.issues.map(({ path, message }) => `${path.join('.') || 'options'}: ${message}`);
+  throw new UsageError(`The connector options are not valid. ${problems.join(' ')}`);
+}
+
+/** The Freshsales connector, for `connectors` of `createCore`. Options that are wrong throw a `UsageError`. */
+export class Freshsales implements CrmConnector {
+  readonly name = 'freshsales';
+  readonly displayName = displayName;
+  readonly allowedHosts = allowedHosts;
+  readonly versions = { [API_VERSION]: version };
+  readonly defaultVersion: string;
+  readonly auth = auth;
+  readonly limits: CrmConnector['limits'];
+  readonly timeoutMs: number | undefined;
+
+  constructor(options: FreshsalesOptions = {}) {
+    const given = checked(options);
+    this.defaultVersion = given.defaultVersion ?? API_VERSION;
+    this.limits = given.limits ?? limits;
+    this.timeoutMs = given.timeoutMs;
+  }
+}

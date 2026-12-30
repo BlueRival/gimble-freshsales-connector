@@ -1,6 +1,6 @@
 {
   "source": "https://developers.freshworks.com/crm/api/#authentication",
-  "inputs": {
+  "values": {
     "apiKey": "key-1",
     "bundleAlias": "example.myfreshworks.com"
   },
