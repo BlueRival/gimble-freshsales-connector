@@ -158,3 +158,10 @@ These are inferred from the documentation, or are not stated in it, and no call 
 - Accounts on the older `freshsales.io` addresses. The sign-in refuses those now.
 
 Home page: https://bluerival.com/oss/gimble/crms#freshsales
+
+## License
+
+Apache License 2.0. If you need a different license, write to oss@bluerival.com and we will discuss the details.
+
+See [LICENSE](https://github.com/BlueRival/gimble-freshsales-connector/blob/main/LICENSE) and [NOTICE](https://github.com/BlueRival/gimble-freshsales-connector/blob/main/NOTICE). Versions up to 0.0.19 keep the MIT license
+they were released under.
