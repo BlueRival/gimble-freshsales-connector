@@ -9,7 +9,7 @@
       "amount": "1000000",
       "currency": "EUR"
     },
-    "parentCompanyId": "11",
+    "parentOrganizationId": "11",
     "ownerId": "1",
     "phones": [
       {
@@ -72,7 +72,7 @@
       "cf_partner": {
         "type": "reference",
         "value": {
-          "objectType": "company",
+          "objectType": "organization",
           "id": "11"
         }
       },

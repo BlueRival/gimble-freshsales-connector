@@ -1,6 +1,6 @@
 import {
-  CompanyCreate,
-  CompanyUpdate,
+  OrganizationCreate,
+  OrganizationUpdate,
   ContactCreate,
   ContactUpdate,
   DealCreate,
@@ -10,7 +10,7 @@ import {
 } from '@gimble/core';
 import { fail, UsageError } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
-import { companies } from '../../src/company.js';
+import { organizations } from '../../src/organization.js';
 import { contacts } from '../../src/contact.js';
 import { deals } from '../../src/deal.js';
 import { Freshsales } from '../../src/index.js';
@@ -112,7 +112,7 @@ describe('a list of records', () => {
 
   it('says so when the account has no view of all records', async () => {
     const { ctx } = run([{ filters: [{ id: 3, name: 'My Accounts' }] }]);
-    expect(codeOf(await companies.list(ctx, {}))).toBe('unsupported');
+    expect(codeOf(await organizations.list(ctx, {}))).toBe('unsupported');
   });
 
   it.each(['x', '4:0', '4:2x0', '4:2x101', '4:2:1:1', '../1:1'])('refuses the cursor "%s"', async (cursor) => {
@@ -146,13 +146,13 @@ describe('a contact', () => {
     expect(got).toMatchObject({ ok: false, error: { partial: [{ objectType: 'contact', id: '7' }] } });
   });
 
-  it('keeps its other companies when the primary one changes', async () => {
+  it('keeps its other organizations when the primary one changes', async () => {
     const held = [
       { id: 10, is_primary: true },
       { id: 11, is_primary: false },
     ];
     const { ctx, sent } = run([{ contact: contact(1, { sales_accounts: held }) }, {}, { contact: contact(1) }]);
-    await contacts.update(ctx, id(1), { changes: ContactUpdate.parse({ companyId: '12' }), options: {} });
+    await contacts.update(ctx, id(1), { changes: ContactUpdate.parse({ organizationId: '12' }), options: {} });
     expect(bodyOf(sent[1])).toEqual({
       contact: {
         sales_accounts: [
@@ -222,37 +222,37 @@ describe('a contact', () => {
   });
 });
 
-describe('a company', () => {
+describe('an organization', () => {
   it.each([
     ['https://www.example.test/shop', 'example.test'],
     ['www.example.test', 'example.test'],
     [null, undefined],
   ])('has the domain of its website: %s', async (website, domain) => {
-    const got = await companies.get(run([{ sales_account: account(1, { website }) }], cacheOf()).ctx, id(1), {});
+    const got = await organizations.get(run([{ sales_account: account(1, { website }) }], cacheOf()).ctx, id(1), {});
     expect(got.ok && got.value.domain).toBe(domain);
   });
 
   it('keeps a domain as its website, and refuses two that differ', async () => {
     const { ctx, sent } = run([{ sales_account: account(1) }, { sales_account: account(1) }], cacheOf());
-    await companies.create(ctx, CompanyCreate.parse({ name: 'Example Co', domain: 'example.test' }));
+    await organizations.create(ctx, OrganizationCreate.parse({ name: 'Example Co', domain: 'example.test' }));
     expect(bodyOf(sent[0])).toEqual({ sales_account: { name: 'Example Co', website: 'example.test' } });
-    const changes = CompanyUpdate.parse({ domain: 'example.test', website: 'https://other.test' });
-    expect(pathOf(await companies.update(ctx, id(1), { changes, options: {} }))).toBe('domain');
+    const changes = OrganizationUpdate.parse({ domain: 'example.test', website: 'https://other.test' });
+    expect(pathOf(await organizations.update(ctx, id(1), { changes, options: {} }))).toBe('domain');
     expect(sent).toHaveLength(2);
   });
 
   it('refuses a revenue in another currency than the one of the account', async () => {
     const { ctx } = run([], cacheOf());
     const annualRevenue = { amount: '5', currency: 'EUR' };
-    expect(pathOf(await companies.create(ctx, CompanyCreate.parse({ name: 'Example Co', annualRevenue })))).toBe(
-      'annualRevenue',
-    );
+    expect(
+      pathOf(await organizations.create(ctx, OrganizationCreate.parse({ name: 'Example Co', annualRevenue }))),
+    ).toBe('annualRevenue');
   });
 
   it('empties what a write clears', async () => {
     const { ctx, sent } = run([{}, { sales_account: account(1) }]);
-    await companies.update(ctx, id(1), {
-      changes: CompanyUpdate.parse({ phones: [], addresses: [] }),
+    await organizations.update(ctx, id(1), {
+      changes: OrganizationUpdate.parse({ phones: [], addresses: [] }),
       options: { clear: ['website'] },
     });
     expect(bodyOf(sent[0])).toEqual({
@@ -313,7 +313,7 @@ describe('a deal', () => {
 
   it('sends the id of its currency, and refuses one the account does not have', async () => {
     const { ctx, sent } = run([{ deal: { id: 9 } }, { deal: deal() }], dealFields);
-    const given = { name: 'First order', companyId: '10', amount: { amount: '5', currency: 'EUR' } };
+    const given = { name: 'First order', organizationId: '10', amount: { amount: '5', currency: 'EUR' } };
     await deals.create(ctx, DealCreate.parse(given));
     expect(bodyOf(sent[0])).toEqual({ deal: { name: 'First order', amount: 5, currency_id: 5, sales_account_id: 10 } });
     const other = DealCreate.parse({ ...given, amount: { amount: '5', currency: 'JPY' } });

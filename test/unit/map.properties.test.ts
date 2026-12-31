@@ -2,7 +2,7 @@ import { TenantSettings } from '@gimble/core/connector';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { bundleAliasOf } from '../../src/api.js';
-import { companyOf, companyUnified } from '../../src/map/company.js';
+import { organizationOf, organizationUnified } from '../../src/map/organization.js';
 import { contactOf, contactUnified } from '../../src/map/contact.js';
 import { dealOf, dealJoined, dealUnified } from '../../src/map/deal.js';
 import { meetingJoined, meetingOf } from '../../src/map/meeting.js';
@@ -39,7 +39,7 @@ const activity = ['title', 'description', 'owner_id', 'targetable', 'due_date', 
 const appointment = [...activity, 'from_date', 'end_date', 'is_allday', 'creater_id', 'appointment_attendee_ids'];
 const besides = ['contacts', 'users', 'sales_accounts', 'appointment_attendees'];
 const readers = [
-  ['company', companyOf, Object.keys(companyUnified)],
+  ['organization', organizationOf, Object.keys(organizationUnified)],
   ['contact', contactOf, Object.keys(contactUnified)],
   ['deal', dealOf, [...Object.keys(dealUnified), 'closed_date', 'contact_ids', 'contacts', 'sales_account']],
   ['task', taskOf, activity],

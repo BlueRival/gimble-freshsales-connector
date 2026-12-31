@@ -1,7 +1,7 @@
-import { CompanyUpdate, type FieldKey, Instant, type JsonObject, type JsonValue, LocalDate } from '@gimble/core';
+import { OrganizationUpdate, type FieldKey, Instant, type JsonObject, type JsonValue, LocalDate } from '@gimble/core';
 import { fail } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
-import { companies } from '../../src/company.js';
+import { organizations } from '../../src/organization.js';
 import { fields } from '../../src/fields.js';
 import { account, bodyOf, cacheOf, choices, definition, id, run } from './helpers.js';
 import { VendorFields } from '../../src/vendor/config.js';
@@ -30,7 +30,7 @@ describe('custom fields', () => {
 
   it('are read by their type', async () => {
     const { ctx } = run([{ sales_account: account(1, { custom_field: held, industry: 7 }) }], custom);
-    const got = await companies.get(ctx, id(1), {});
+    const got = await organizations.get(ctx, id(1), {});
     expect(got.ok && got.value.customFields).toEqual({
       cf_text: { type: 'text', value: 'x' },
       cf_count: { type: 'number', value: '4.5' },
@@ -55,8 +55,8 @@ describe('custom fields', () => {
       // A checkbox is never empty: the CRM refuses null.
       cf_vip: { type: 'clear' },
     };
-    await companies.update(ctx, id(1), {
-      changes: CompanyUpdate.parse({ customFields }),
+    await organizations.update(ctx, id(1), {
+      changes: OrganizationUpdate.parse({ customFields }),
       options: {},
     });
     const wanted: JsonValue = {
@@ -74,7 +74,7 @@ describe('custom fields', () => {
   it('are left out of a record when others are asked for', async () => {
     const { ctx } = run([{ sales_account: account(1, { custom_field: held }) }], custom);
     const wanted: readonly FieldKey[] = [definition('cf_text', 'text').key];
-    const got = await companies.get(ctx, id(1), { fields: wanted });
+    const got = await organizations.get(ctx, id(1), { fields: wanted });
     expect(got.ok && Object.keys(got.value.customFields)).toEqual(['cf_text']);
   });
 });

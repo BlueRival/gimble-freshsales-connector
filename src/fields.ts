@@ -7,7 +7,7 @@
 import type { FieldDefinition, Page } from '@gimble/core';
 import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSettings } from '@gimble/core/connector';
 import { callUnified } from './map/call.js';
-import { companyUnified } from './map/company.js';
+import { organizationUnified } from './map/organization.js';
 import { contactUnified } from './map/contact.js';
 import { dealUnified } from './map/deal.js';
 import { definitionOf, withExactTypes } from './map/fields.js';
@@ -17,7 +17,7 @@ import { ActivityOutcomes, ActivityTypes } from './vendor/call.js';
 import { Currencies, type Currency, Forms, type VendorField, VendorFields } from './vendor/config.js';
 
 const sources = {
-  company: { path: 'sales_accounts', unified: companyUnified },
+  organization: { path: 'sales_accounts', unified: organizationUnified },
   contact: { path: 'contacts', unified: contactUnified },
   deal: { path: 'deals', unified: dealUnified },
 } as const;

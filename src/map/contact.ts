@@ -39,8 +39,8 @@ export const contactUnified: UnifiedFields = {
   last_name: 'lastName',
   job_title: 'title',
   owner_id: 'ownerId',
-  sales_accounts: 'companyId',
-  sales_account_id: 'companyId',
+  sales_accounts: 'organizationId',
+  sales_account_id: 'organizationId',
   email: 'emails',
   emails: 'emails',
   work_number: 'phones',
@@ -82,7 +82,7 @@ export const nameOf = (record: Row) =>
   [text(record, 'first_name'), text(record, 'last_name')].filter((part) => part !== undefined).join(' ');
 
 export function contactOf(record: Row, view: View): Contact {
-  const company = heldAccounts(record).find((account) => account.is_primary === true)?.id;
+  const organization = heldAccounts(record).find((account) => account.is_primary === true)?.id;
   const [address] = emailsOf(record);
   return Contact.parse({
     ...baseOf(record, view),
@@ -90,7 +90,7 @@ export function contactOf(record: Row, view: View): Contact {
     ...entry('firstName', text(record, 'first_name')),
     ...entry('lastName', text(record, 'last_name')),
     ...entry('title', text(record, 'job_title')),
-    ...entry('companyId', company),
+    ...entry('organizationId', organization),
     ...entry('ownerId', linkedId(record, 'owner_id')),
     emails: emailsOf(record),
     phones: contactPhonesOf(record),
@@ -123,11 +123,11 @@ function emailsSent(emails: ContactUpdate['emails'], current: Row | undefined): 
   return { ok: true, value: { emails: [...given, ...gone] } };
 }
 
-/** The companies to send: the new primary one, and the others the contact already has. */
-function companySent(companyId: string | undefined, current: Row | undefined): Part {
-  const primary = idPart('companyId', 'id', companyId);
-  if (!primary.ok || companyId === undefined) return primary;
-  const others = heldAccounts(current).filter(({ id, is_primary: was }) => id !== companyId && was !== true);
+/** The organizations to send: the new primary one, and the others the contact already has. */
+function organizationSent(organizationId: string | undefined, current: Row | undefined): Part {
+  const primary = idPart('organizationId', 'id', organizationId);
+  if (!primary.ok || organizationId === undefined) return primary;
+  const others = heldAccounts(current).filter(({ id, is_primary: was }) => id !== organizationId && was !== true);
   const kept = others.map(({ id }) => ({ id: Number(id), is_primary: false }));
   return { ok: true, value: { sales_accounts: [{ ...primary.value, is_primary: true }, ...kept] } };
 }
@@ -142,7 +142,7 @@ export function contactSent(changes: ContactUpdate, view: View, { clear, current
     clearedSent(contactUnified, clear),
     { ok: true, value: plain },
     idPart('ownerId', 'owner_id', changes.ownerId),
-    companySent(changes.companyId, current),
+    organizationSent(changes.organizationId, current),
     emailsSent(changes.emails, current),
     contactPhonesSent(changes.phones, current),
     addressesSent(changes.addresses),

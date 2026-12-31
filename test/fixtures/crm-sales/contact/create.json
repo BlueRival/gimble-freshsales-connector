@@ -40,7 +40,7 @@
         "country": "United States"
       }
     ],
-    "companyId": "10",
+    "organizationId": "10",
     "ownerId": "1",
     "customFields": {
       "cf_segment": {

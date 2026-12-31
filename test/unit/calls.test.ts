@@ -24,7 +24,7 @@ const call = (more: JsonObject = {}): JsonObject => ({
 const input = {
   at: '2026-02-01T09:00:00.000Z',
   direction: 'outbound',
-  links: [{ objectType: 'company', id: '10' }],
+  links: [{ objectType: 'organization', id: '10' }],
 } as const;
 const get = (body: object | null) => calls.get(run([body]).ctx, id(7));
 const update = (changes: object, clear: readonly string[] = []) => {

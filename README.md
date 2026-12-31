@@ -105,7 +105,8 @@ new Freshsales({
 ## Objects
 
 - Users: list, get, and search by email and name. They cannot be changed.
-- Companies (accounts): list, get, create, update, delete, and search by exact name.
+- The `type` of every organization is `company`.
+- Organizations (accounts): list, get, create, update, delete, and search by exact name.
   - The domain is that of the website. A domain that is written becomes the website, since Freshsales has one field for
     both.
   - The industry is the id of a choice, whose name is in the field definitions.
@@ -113,10 +114,10 @@ new Freshsales({
 - Contacts: the same operations, with search by exact email, name or phone number. An email address is required, and the
   last one cannot be removed. A contact has one work and one mobile number, any count of numbers of the kinds home and
   other, and one address. A new number of another kind is refused, because Freshsales would add a label for it to the
-  settings of the account. Its company is its primary account; its other accounts are kept and not read.
+  settings of the account. Its organization is its primary account; its other accounts are kept and not read.
 - Leads: none. In Freshsales, a lead is a contact in an early lifecycle stage.
-- Deals: list, get, create, update, delete, and search by exact name. An amount and a company are required. A close date
-  cannot be cleared, and neither can a probability. A probability is a whole number, and so is the revenue of a company.
+- Deals: list, get, create, update, delete, and search by exact name. An amount and an organization are required. A close date
+  cannot be cleared, and neither can a probability. A probability is a whole number, and so is the revenue of an organization.
   A closed deal says when it came to its stage. Moving it from Won to Lost gives it a new time.
 - Pipelines: list and get, read only.
 - Tasks: list, get, create, update and delete. A subject, a due time, an owner and one link are required.
@@ -131,20 +132,20 @@ new Freshsales({
 - Freshsales loses some of the meetings that start at the same time while it gives a list page by page. The connector
   reads the list from both ends to get them, so a list names most meetings twice: keep one of each id. When more than 30
   meetings start at the same time, some can still be missing.
-- Tasks, meetings and notes link to one contact, company or deal.
+- Tasks, meetings and notes link to one contact, organization or deal.
 - Freshsales keeps a website without `https://`, and a phone number without the characters between its digits. It keeps one
   address, without its kind.
 - Every other field, standard or custom, is in `customFields`. The standard ones are read only. The value of a custom
-  choice is its text. A lookup can be written when it points to a contact, a company, a deal or a user.
+  choice is its text. A lookup can be written when it points to a contact, an organization, a deal or a user.
 - A custom number keeps four digits after the point; one with more is refused before it is sent, because Freshsales would
   round it. A custom checkbox is never empty: clearing it unchecks it.
 - The exact type of a custom field comes from the forms in the account's settings. With an API key that may not see
   them, a date with a time is given as a date, a web address as text, and a lookup cannot be written.
-- A page of a list holds up to 100 companies, contacts or deals, and up to 25 tasks or meetings. A listed record that lacks some of its fields is read again on its own, one request
+- A page of a list holds up to 100 organizations, contacts or deals, and up to 25 tasks or meetings. A listed record that lacks some of its fields is read again on its own, one request
   for each.
-- Companies, contacts and deals are listed through the view of all records. The API has no filter by time of change:
+- Organizations, contacts and deals are listed through the view of all records. The API has no filter by time of change:
   `modifiedSince` reads those three newest first until it meets an older record, and reads all tasks and meetings.
-- Deleted records are not listed. A deleted company, contact or deal can be restored in Freshsales.
+- Deleted records are not listed. A deleted organization, contact or deal can be restored in Freshsales.
 - Settings: the currency, when the account has only one.
 
 ## Errors

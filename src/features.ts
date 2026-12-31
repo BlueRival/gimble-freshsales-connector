@@ -3,7 +3,7 @@
 /** An activity is linked to one record. */
 export const maxLinks = {
   contact: 1,
-  company: 1,
+  organization: 1,
   deal: 1,
   lead: 0,
   user: 0,
