@@ -17,7 +17,7 @@ const matches: Partial<Record<Field, (row: Row, value: string) => boolean>> = {
 };
 
 interface Searched<Unified> {
-  readonly objectType: 'company' | 'contact' | 'deal';
+  readonly objectType: 'organization' | 'contact' | 'deal';
   readonly path: string;
   readonly name: string;
   readonly searchFields: readonly Field[];

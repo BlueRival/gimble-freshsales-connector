@@ -1,8 +1,8 @@
-import { CompanyCreate, ContactUpdate, DealUpdate, MeetingUpdate, NoteCreate, NoteUpdate } from '@gimble/core';
+import { OrganizationCreate, ContactUpdate, DealUpdate, MeetingUpdate, NoteCreate, NoteUpdate } from '@gimble/core';
 import { type CallContext, type FieldCache, fail, type Outcome } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { classify } from '../../src/classify.js';
-import { companies } from '../../src/company.js';
+import { organizations } from '../../src/organization.js';
 import { contacts } from '../../src/contact.js';
 import { deals } from '../../src/deal.js';
 import { fields } from '../../src/fields.js';
@@ -21,16 +21,16 @@ type Call = (ctx: CallContext) => Promise<Outcome<object>>;
 
 /** Each call with the answers before the one that cannot be read. */
 const calls: readonly (readonly [string, readonly object[], Call])[] = [
-  ['the views of a list', [], (ctx) => companies.list(ctx, {})],
-  ['a page of a list', [views], (ctx) => companies.list(ctx, {})],
-  ['a listed record on its own', [views, { sales_accounts: [{ id: 1 }] }], (ctx) => companies.list(ctx, {})],
+  ['the views of a list', [], (ctx) => organizations.list(ctx, {})],
+  ['a page of a list', [views], (ctx) => organizations.list(ctx, {})],
+  ['a listed record on its own', [views, { sales_accounts: [{ id: 1 }] }], (ctx) => organizations.list(ctx, {})],
   ['a page of tasks', [], (ctx) => tasks.list(ctx, {})],
-  ['a record', [], (ctx) => companies.get(ctx, id(1), {})],
-  ['a new record', [], (ctx) => companies.create(ctx, CompanyCreate.parse({ name: 'Example Co' }))],
+  ['a record', [], (ctx) => organizations.get(ctx, id(1), {})],
+  ['a new record', [], (ctx) => organizations.create(ctx, OrganizationCreate.parse({ name: 'Example Co' }))],
   [
     'the record a change starts from',
     [],
-    (ctx) => contacts.update(ctx, id(1), change(ContactUpdate, { companyId: '2' })),
+    (ctx) => contacts.update(ctx, id(1), change(ContactUpdate, { organizationId: '2' })),
   ],
   ['a changed record', [{ deal }], (ctx) => deals.update(ctx, id(9), change(DealUpdate, { contactIds: [] }))],
   ['a search', [], (ctx) => deals.search(ctx, { field: 'name', value: 'x' })],
@@ -75,8 +75,8 @@ describe('the fields or settings of the account', () => {
   ])('fail every call on a record when the %s cannot be read, before anything is sent', async (_name, cache) => {
     const { ctx, sent } = run([], cache);
     const got = [
-      await companies.get(ctx, id(1), {}),
-      await companies.create(ctx, CompanyCreate.parse({ name: 'Example Co' })),
+      await organizations.get(ctx, id(1), {}),
+      await organizations.create(ctx, OrganizationCreate.parse({ name: 'Example Co' })),
       await contacts.update(ctx, id(1), change(ContactUpdate, { title: 'x' })),
     ];
     expect(got.map(codeOf)).toEqual(got.map(() => 'permission_denied'));
@@ -89,8 +89,8 @@ describe('input this CRM has no place for', () => {
     const { ctx, sent } = run([], cacheOf());
     const two = [1, 2].map(() => ({ kind: 'other', city: 'Springfield' }));
     const got = [
-      await companies.create(ctx, CompanyCreate.parse({ name: 'x', addresses: two })),
-      await companies.create(ctx, CompanyCreate.parse({ name: 'x', annualRevenue: { amount: '10.5' } })),
+      await organizations.create(ctx, OrganizationCreate.parse({ name: 'x', addresses: two })),
+      await organizations.create(ctx, OrganizationCreate.parse({ name: 'x', annualRevenue: { amount: '10.5' } })),
       await notes.create(ctx, NoteCreate.parse({ body: 'x', links: [{ objectType: 'lead', id: '1' }] })),
       await notes.create(ctx, NoteCreate.parse({ body: 'x', links: [{ objectType: 'contact', id: 'x' }] })),
       await tasks.list(ctx, { cursor: 'overdue:1' }),
@@ -101,7 +101,10 @@ describe('input this CRM has no place for', () => {
 
   it('does not include an address of another kind, which is kept without its kind', async () => {
     const { ctx, sent } = run([{ sales_account: { id: 1 } }, { sales_account: { id: 1, name: 'x' } }], cacheOf());
-    await companies.create(ctx, CompanyCreate.parse({ name: 'x', addresses: [{ kind: 'billing', city: 'Lowhaven' }] }));
+    await organizations.create(
+      ctx,
+      OrganizationCreate.parse({ name: 'x', addresses: [{ kind: 'billing', city: 'Lowhaven' }] }),
+    );
     expect(sent[0]?.body).toMatchObject({ value: { sales_account: { city: 'Lowhaven' } } });
   });
 
@@ -131,14 +134,14 @@ describe('an update that changes nothing in the CRM', () => {
 
   it('deletes a record by its id', async () => {
     const { ctx, sent } = run([{ sales_account: account(1) }]);
-    expect(await companies.delete(ctx, id(1))).toEqual({ ok: true, value: undefined });
+    expect(await organizations.delete(ctx, id(1))).toEqual({ ok: true, value: undefined });
     expect(sent[0]?.method).toBe('DELETE');
   });
 });
 
 describe('a refused record', () => {
   it.each([
-    ['duplicate', ['Name has already been taken', 'Mcr error {"message"=>"Company is not unique"}']],
+    ['duplicate', ['Name has already been taken', 'Mcr error {"message"=>"Organization is not unique"}']],
     ['validation_failed', ['Probability Must be a number between 0 and 100']],
   ])('is %s for the message %o', (code, message) => {
     const bodyText = JSON.stringify({ errors: { code: 400, message } });

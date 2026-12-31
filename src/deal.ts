@@ -48,7 +48,7 @@ export const dealFeatures: FeatureOf<'deal'> = {
     closeDate: kept,
     closedAt: readOnly,
     lostReason: readWrite,
-    companyId: required,
+    organizationId: required,
     contactIds: readWrite,
     ownerId: readWrite,
     source: readWrite,

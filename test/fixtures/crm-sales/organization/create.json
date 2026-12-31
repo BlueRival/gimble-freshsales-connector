@@ -2,6 +2,7 @@
   "source": "https://developers.freshworks.com/crm/api/#create_account",
   "operation": "create",
   "input": {
+    "type": "company",
     "name": "Example Co",
     "website": "https://example.test",
     "industry": "401",
@@ -9,7 +10,7 @@
       "amount": "1000000",
       "currency": "EUR"
     },
-    "parentCompanyId": "11",
+    "parentOrganizationId": "11",
     "ownerId": "1",
     "phones": [
       {
@@ -72,7 +73,7 @@
       "cf_partner": {
         "type": "reference",
         "value": {
-          "objectType": "company",
+          "objectType": "organization",
           "id": "11"
         }
       },
@@ -206,7 +207,7 @@
       "cf_partner": {
         "type": "reference",
         "value": {
-          "objectType": "company",
+          "objectType": "organization",
           "id": "11"
         }
       },

@@ -18,7 +18,8 @@ const { found, ...handlers } = recordHandlers<Contact, ContactUpdate>({
   needs: ['custom_field', 'address', 'sales_accounts', 'phone_numbers'],
   read: contactOf,
   sent: contactSent,
-  needsCurrent: ({ companyId, emails, phones }) => [companyId, emails, phones].some((each) => each !== undefined),
+  needsCurrent: ({ organizationId, emails, phones }) =>
+    [organizationId, emails, phones].some((each) => each !== undefined),
 });
 
 const lookup = searchOf({ ...names, searchFields: ['email', 'name'], found });
@@ -44,8 +45,8 @@ export const contactFeatures: FeatureOf<'contact'> = {
     emails: required,
     phones: readWrite,
     addresses: readWrite,
-    // A contact with companies must have a primary one, so it can be changed and not emptied.
-    companyId: kept,
+    // A contact with organizations must have a primary one, so it can be changed and not emptied.
+    organizationId: kept,
     ownerId: readWrite,
     birthday: unreadable,
     status: readOnly,

@@ -27,7 +27,7 @@ const types = new Map<string, FieldType>([
 ]);
 const targets = new Map<string, ObjectType>([
   ['contact', 'contact'],
-  ['sales_account', 'company'],
+  ['sales_account', 'organization'],
   ['deal', 'deal'],
 ]);
 

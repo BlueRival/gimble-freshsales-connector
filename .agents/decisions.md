@@ -18,14 +18,14 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   - user: the owners selector, the one list of all users. `get` and the search by email or name read that list and pick
     from it. Each user has an email address and `is_active` (seen in an account on 2026-12-28; the reference shows an id
     and a name). A user that is not active is `archived`.
-  - company: `sales_accounts`. contact: `contacts`; `companyId` is the entry of `sales_accounts` with `is_primary`. A
+  - organization: `type` is always `company`, the one kind this connector gives. `sales_accounts`. contact: `contacts`; `organizationId` is the entry of `sales_accounts` with `is_primary`. A
     write of it keeps the other links. Those are not read until many to many links exist (roadmap).
-  - company `domain`: read from `website` and written to it by core's `domainToWebsite`. There is no field for a
+  - organization `domain`: read from `website` and written to it by core's `domainToWebsite`. There is no field for a
     description.
   - lead: not declared. The reference has no lead endpoint; a lead is a contact in the stage Lead, where every new contact
     starts. Gimble does not fake leads from contacts with a status.
   - deal: `deals`. `amount` and `currency_id` (code from the currencies selector, cached per tenant); `closeDate` is
-    `expected_close`; `companyId` is `sales_account_id`. `contactIds` is written as the difference against the current
+    `expected_close`; `organizationId` is `sales_account_id`. `contactIds` is written as the difference against the current
     list (`contacts_added_list`, `contacts_removed_list`), so an update that changes it reads first. How contacts are
     read on a deal is unsettled: they are taken from `contact_ids`, from `contacts` in the deal, or from `contacts`
     beside a single deal.
@@ -35,7 +35,7 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   - task: `tasks`. The list endpoint needs one filter, so `list` runs the open and the completed filter in turn. A
     task's due is an instant. meeting: `appointments`, the same way; attendees are contacts or users and
     `create_only`, since an update adds to them; `ownerId` is `creater_id`, read only. Each links to one contact,
-    company or deal. note: `notes`, `create`, `update` and `delete` only (the reference has no read). call:
+    organization or deal. note: `notes`, `create`, `update` and `delete` only (the reference has no read). call:
     `phone_calls`, `create`, `get` and `update` only. email: not declared.
 - Sync: there is no list without a view and no modified-since filter. `list` uses the view whose name starts with All,
   or for deals the view Recent Deals, which the vendor names for it (unsettled). With `modifiedSince` it sorts by
@@ -46,9 +46,9 @@ numbers without a file name mean the documents in https://github.com/BlueRival/g
   in a list of tasks or appointments: Freshsales gives that many when asked for more, with no error (seen in the test
   account). The cursor holds the size, so the pages after count the same. An answer does not name its page, so the
   cursor holds the first record of the page before, and a page that starts with it again repeats the cursor.
-- Deletes: `delete` is declared, `recoverable` for contacts, companies and deals (inferred: the hard delete is a call
+- Deletes: `delete` is declared, `recoverable` for contacts, organizations and deals (inferred: the hard delete is a call
   of its own) and `permanent` for the others. `list_deleted` is not declared: the vendor has no deleted-records list.
-- Search: the lookup endpoint, exact match on one field: contacts by email and name, companies and deals by name.
+- Search: the lookup endpoint, exact match on one field: contacts by email and name, organizations and deals by name.
   Contacts by phone go through the filtered search. Website search is not declared (the lookup does not take it). `searchConsistency: eventual` (a guess:
   the docs do not say).
 - Concurrency: `optimisticConcurrency: false`. Clearing a field sends `null`, and `false` for a custom checkbox.
@@ -119,7 +119,7 @@ this Email to submit the form.`, also when the contact has a phone number and al
 - Webhooks are for version 2 of gimble (https://github.com/BlueRival/gimble/issues/80). The connector read them until
   0.0.18, whose `src/changes.ts` holds the working code. How it worked: no API makes a workflow, so an administrator makes two for each object, one for new
   records and one for new or updated ones. The secret of the watch is in the header `X-Gimble-Secret`, and the content is
-  one we define. Companies, contacts and deals only, because only their ids have a documented placeholder. Workflows have
+  one we define. Organizations, contacts and deals only, because only their ids have a documented placeholder. Workflows have
   no trigger for a delete. An update counts only when it changes a field in the conditions of the workflow, so
   `modifiedSince` still finds the others.
 - What workflows send, seen in an account on 2026-12-27 with contacts:

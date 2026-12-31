@@ -11,7 +11,7 @@
     "stageId": "301",
     "probability": "40",
     "closeDate": "2026-06-30",
-    "companyId": "10",
+    "organizationId": "10",
     "contactIds": [
       "20"
     ],

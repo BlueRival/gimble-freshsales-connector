@@ -494,7 +494,7 @@
   ],
   "definitions": [
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "name",
       "label": "Name",
       "type": "text",
@@ -504,7 +504,7 @@
       "unifiedField": "name"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "website",
       "label": "Website",
       "type": "text",
@@ -514,7 +514,7 @@
       "unifiedField": "website"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "phone",
       "label": "Phone",
       "type": "text",
@@ -524,7 +524,7 @@
       "unifiedField": "phones"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "industry_type_id",
       "label": "Industry type",
       "type": "enum",
@@ -548,7 +548,7 @@
       "unifiedField": "industry"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "annual_revenue",
       "label": "Annual revenue",
       "type": "number",
@@ -559,7 +559,7 @@
       "decimals": 0
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "number_of_employees",
       "label": "Number of employees",
       "type": "number",
@@ -568,7 +568,7 @@
       "readOnly": true
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "parent_sales_account_id",
       "label": "Parent account",
       "type": "reference",
@@ -576,12 +576,12 @@
       "required": false,
       "readOnly": false,
       "referenceTo": [
-        "company"
+        "organization"
       ],
-      "unifiedField": "parentCompanyId"
+      "unifiedField": "parentOrganizationId"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "owner_id",
       "label": "Sales owner",
       "type": "enum",
@@ -605,7 +605,7 @@
       "unifiedField": "ownerId"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "address",
       "label": "Address",
       "type": "textarea",
@@ -615,7 +615,7 @@
       "unifiedField": "addresses"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "city",
       "label": "City",
       "type": "text",
@@ -625,7 +625,7 @@
       "unifiedField": "addresses"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "state",
       "label": "State",
       "type": "text",
@@ -635,7 +635,7 @@
       "unifiedField": "addresses"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "zipcode",
       "label": "Zip code",
       "type": "text",
@@ -645,7 +645,7 @@
       "unifiedField": "addresses"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "country",
       "label": "Country",
       "type": "text",
@@ -655,7 +655,7 @@
       "unifiedField": "addresses"
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "cf_code",
       "label": "Code",
       "type": "text",
@@ -664,7 +664,7 @@
       "readOnly": false
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "cf_memo",
       "label": "Memo",
       "type": "textarea",
@@ -673,7 +673,7 @@
       "readOnly": false
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "cf_seats",
       "label": "Seats",
       "type": "number",
@@ -683,7 +683,7 @@
       "decimals": 4
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "cf_active",
       "label": "Active",
       "type": "boolean",
@@ -692,7 +692,7 @@
       "readOnly": false
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "cf_renewal",
       "label": "Renewal",
       "type": "date",
@@ -701,7 +701,7 @@
       "readOnly": false
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "cf_checked",
       "label": "Checked",
       "type": "datetime",
@@ -710,7 +710,7 @@
       "readOnly": false
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "cf_segment",
       "label": "Segment",
       "type": "enum",
@@ -733,7 +733,7 @@
       ]
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "cf_size",
       "label": "Size",
       "type": "enum",
@@ -756,7 +756,7 @@
       ]
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "cf_tags",
       "label": "Tags",
       "type": "multi_enum",
@@ -779,7 +779,7 @@
       ]
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "cf_partner",
       "label": "Partner",
       "type": "reference",
@@ -787,11 +787,11 @@
       "required": false,
       "readOnly": false,
       "referenceTo": [
-        "company"
+        "organization"
       ]
     },
     {
-      "objectType": "company",
+      "objectType": "organization",
       "key": "cf_manager",
       "label": "Manager",
       "type": "user",

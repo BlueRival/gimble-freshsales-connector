@@ -1,14 +1,18 @@
 {
-  "source": "https://developers.freshworks.com/crm/api/#accounts",
-  "operation": "get",
+  "source": "https://developers.freshworks.com/crm/api/#create_account",
+  "operation": "create",
   "input": {
-    "id": "10"
+    "name": "Example Co",
+    "domain": "example.test"
   },
   "request": {
-    "method": "GET",
-    "url": "https://example.myfreshworks.com/crm/sales/api/sales_accounts/10",
-    "query": {
-      "include": "owner,industry_type"
+    "method": "POST",
+    "url": "https://example.myfreshworks.com/crm/sales/api/sales_accounts",
+    "body": {
+      "sales_account": {
+        "name": "Example Co",
+        "website": "example.test"
+      }
     }
   },
   "responses": [
@@ -16,9 +20,17 @@
       "status": 200,
       "body": {
         "sales_account": {
+          "id": 10
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "sales_account": {
           "id": 10,
           "name": "Example Co",
-          "website": "https://example.test",
+          "website": "example.test",
           "phone": "+1 555 0100",
           "industry_type_id": 401,
           "annual_revenue": "1000000.0",
@@ -94,7 +106,7 @@
       "cf_partner": {
         "type": "reference",
         "value": {
-          "objectType": "company",
+          "objectType": "organization",
           "id": "11"
         }
       },

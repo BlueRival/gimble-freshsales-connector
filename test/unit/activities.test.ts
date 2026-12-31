@@ -100,7 +100,9 @@ describe('tasks', () => {
     expect(first).toMatchObject({
       ok: true,
       value: {
-        items: [{ done: false, due: { at: '2026-02-03T02:30:00.000Z' }, links: [{ objectType: 'company', id: '10' }] }],
+        items: [
+          { done: false, due: { at: '2026-02-03T02:30:00.000Z' }, links: [{ objectType: 'organization', id: '10' }] },
+        ],
         nextCursor: 'completed:1x25',
       },
     });
@@ -212,7 +214,7 @@ describe('notes', () => {
     const { ctx, sent } = run([{ note: { id: 3, description: 'Hello' } }]);
     const got = await notes.create(
       ctx,
-      NoteCreate.parse({ body: 'Hello', links: [{ objectType: 'company', id: '10' }] }),
+      NoteCreate.parse({ body: 'Hello', links: [{ objectType: 'organization', id: '10' }] }),
     );
     expect(bodyOf(sent[0])).toEqual({
       note: { description: 'Hello', targetable_type: 'SalesAccount', targetable_id: 10 },
